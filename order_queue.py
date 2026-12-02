@@ -1,5 +1,16 @@
-import random
-import time
+"""
+order_queue.py - NHIỆM VỤ 05: Hàng đợi đơn hàng chờ xử lý
+
+  - StandardOrderQueue : hàng đợi FIFO bằng danh sách liên kết đơn (head/tail), O(1)
+  - PriorityOrderQueue : hàng đợi ưu tiên bằng Binary Heap (max-heap theo
+                         (priority_level giảm dần, created_time tăng dần)), push/pop O(log n)
+  - OrderDispatcher    : đơn hạng >= EXPRESS_THRESHOLD vào heap, còn lại vào FIFO
+
+Thay đổi so với bản gốc (để ghép với các module khác):
+  - Order có thêm `pickup_location` (đỉnh lấy hàng, mặc định None = kho) và `value`
+    (giá trị/độ cấp thiết dùng cho bài toán cái túi; mặc định = 10 * priority_level).
+  - Phần mô phỏng/benchmark chuyển sang test.py; có thêm generate_orders và đọc/ghi CSV đơn hàng.
+"""
 
 # Mức độ ưu tiên (số lớn = ưu tiên lớn)
 PRIORITY_EXPRESS = 3   # Hỏa tốc
@@ -9,16 +20,21 @@ PRIORITY_STANDARD = 1  # Tiêu chuẩn
 # Đơn có priority_level >= ngưỡng này sẽ vào priority queue
 EXPRESS_THRESHOLD = 2
 
+
 class Order:
     def __init__(self, order_id, created_time, priority_level,
-                 delivery_deadline, weight, volume, destination):
+                 delivery_deadline, weight, volume, destination,
+                 pickup_location=None, value=None):
         self.order_id = order_id                    # ví dụ "ORD_001"
         self.created_time = created_time            # timestamp tạo đơn
         self.priority_level = priority_level        # 3 / 2 / 1
         self.delivery_deadline = delivery_deadline  # timestamp hạn chót giao
         self.weight = weight                        # khối lượng (kg)
         self.volume = volume                        # thể tích (m3)
-        self.destination = destination              # nút trên đồ thị
+        self.destination = destination              # nút (id đỉnh) trên đồ thị
+        self.pickup_location = pickup_location      # nút lấy hàng (None = kho)
+        # giá trị dùng cho Knapsack: mặc định tỷ lệ với mức ưu tiên
+        self.value = value if value is not None else 10 * priority_level
 
     def __str__(self):
         return (f"{self.order_id} | P{self.priority_level} | "
@@ -32,6 +48,7 @@ class QueueNode:
 
 
 class StandardOrderQueue:
+    """FIFO bằng danh sách liên kết đơn có con trỏ head và tail."""
 
     def __init__(self):
         self.head = None
@@ -49,33 +66,40 @@ class StandardOrderQueue:
         self.size += 1
 
     def dequeue(self):
-        if self.is_empty(): raise IndexError("StandardOrderQueue rỗng")
+        if self.is_empty():
+            raise IndexError("StandardOrderQueue rỗng")
         node = self.head
         self.head = node.next
-        if self.head is None: self.tail = None
+        if self.head is None:
+            self.tail = None
         self.size -= 1
         return node.data
 
-    def peek(self): #Xem chứ không lấy ra
-        if self.is_empty():raise IndexError("StandardOrderQueue rỗng")
+    def peek(self):  # Xem chứ không lấy ra
+        if self.is_empty():
+            raise IndexError("StandardOrderQueue rỗng")
         return self.head.data
 
-    def is_empty(self):return self.size == 0
+    def is_empty(self):
+        return self.size == 0
 
-    def __len__(self):return self.size
+    def __len__(self):
+        return self.size
+
 
 class PriorityOrderQueue:
+    """Hàng đợi ưu tiên bằng Binary Heap (đỉnh heap = đơn cần giao trước)."""
 
     def __init__(self):
         self.heap = []
         self.size = 0
 
-    def _compare(self, order_a, order_b): #So sánh xem đơn a có được giao trước đơn b không
+    def _compare(self, order_a, order_b):  # So sánh xem đơn a có được giao trước đơn b không
         if order_a.priority_level != order_b.priority_level:
             return order_a.priority_level > order_b.priority_level
         if order_a.created_time != order_b.created_time:
             return order_a.created_time < order_b.created_time
-        return order_a.order_id < order_b.order_id  
+        return order_a.order_id < order_b.order_id
 
     def _sift_up(self, i):
         heap = self.heap
@@ -130,9 +154,10 @@ class PriorityOrderQueue:
 
     def __len__(self):
         return self.size
-    
-class OrderDispatcher:
 
+
+class OrderDispatcher:
+    """Bộ điều phối: rút cạn đơn ưu tiên trước, rồi mới tới đơn tiêu chuẩn."""
 
     def __init__(self):
         self.express_queue = PriorityOrderQueue()    # hỏa tốc + nhanh
@@ -164,178 +189,128 @@ class OrderDispatcher:
     def __len__(self):
         return len(self.express_queue) + len(self.standard_queue)
 
-
-# ============================================================ Mô phỏng Chạy thử, code thật với các hệ thống khác thì sẽ xóa đoạn này đi, để cho nó chạy thì xóa ba dấu nháy ở đầu với cuối
-"""DISTRICTS = ["Ba Dinh", "Hoan Kiem", "Dong Da", "Cau Giay", "Thanh Xuan",
-             "Hai Ba Trung", "Tay Ho", "Long Bien", "Hoang Mai", "Ha Dong"]
-
-
-def generate_orders(n, seed=2024):
+# ---------------------------------------------------------------- CSDL đơn hàng (CSV) và sinh dữ liệu mẫu
+# Định dạng CSV (dòng đầu là tiêu đề):
+#   order_id,created_time,priority_level,delivery_deadline,weight,volume,destination[,pickup_location][,value]
+# destination / pickup_location: id đỉnh (số nguyên) hoặc tên địa điểm trong bản đồ; hai cột cuối có thể trống.
+def generate_orders(n, num_vertices, seed=2024, pickup=None):
+    """Sinh n đơn ngẫu nhiên; destination là đỉnh trong [1, num_vertices - 1]."""
+    import random
     rng = random.Random(seed)
     orders = []
-    t = int(time.time())
+    t = 1700000000
     for i in range(1, n + 1):
         t += rng.randint(1, 30)
         r = rng.random()
         if r < 0.10:
-            level, limit = PRIORITY_EXPRESS, 3600        # hạn giao 1 giờ
+            level, limit = PRIORITY_EXPRESS, 3600
         elif r < 0.35:
             level, limit = PRIORITY_FAST, 4 * 3600
         else:
             level, limit = PRIORITY_STANDARD, 24 * 3600
-        orders.append(Order(
-            order_id="ORD_%05d" % i,
-            created_time=t,
-            priority_level=level,
-            delivery_deadline=t + limit,
-            weight=round(rng.uniform(0.1, 50.0), 1),
-            volume=round(rng.uniform(0.01, 2.0), 2),
-            destination=rng.choice(DISTRICTS),
-        ))
+        orders.append(Order("ORD_%05d" % i, t, level, t + limit,
+                            round(rng.uniform(0.1, 50.0), 1), round(rng.uniform(0.01, 2.0), 2),
+                            rng.randint(1, num_vertices - 1), pickup))
     return orders
 
 
-def test_dispatch_order(n=10000):
-    orders = generate_orders(n)
-    dispatcher = OrderDispatcher()
-    for o in orders:
-        dispatcher.add_order(o)
-    n_express = len(dispatcher.express_queue)
-    n_standard = len(dispatcher.standard_queue)
-
-    out = []
-    while not dispatcher.is_empty():
-        out.append(dispatcher.get_next_order())
-
-    ok = (len(out) == n)
-    # 1) toàn bộ đơn ưu tiên ra trước đơn tiêu chuẩn
-    for i in range(n_express):
-        if out[i].priority_level < EXPRESS_THRESHOLD:
-            ok = False
-    for i in range(n_express, n):
-        if out[i].priority_level >= EXPRESS_THRESHOLD:
-            ok = False
-    # 2) nhóm ưu tiên: mức giảm dần, cùng mức thì created_time tăng dần
-    for i in range(1, n_express):
-        a, b = out[i - 1], out[i]
-        if a.priority_level < b.priority_level:
-            ok = False
-        if a.priority_level == b.priority_level and a.created_time > b.created_time:
-            ok = False
-    # 3) nhóm tiêu chuẩn: đúng thứ tự đến (FIFO)
-    for i in range(n_express + 1, n):
-        if out[i - 1].created_time > out[i].created_time:
-            ok = False
-
-    print(f"[Mô phỏng {n} đơn] ưu tiên: {n_express}, tiêu chuẩn: {n_standard}")
-    print("5 đơn đầu được rút ra:")
-    for o in out[:5]:
-        print("   ", o)
-    print("Kết quả:", "ĐÚNG thứ tự ưu tiên" if ok else "SAI thứ tự")
-    return ok
+def save_orders_csv(orders, filepath):
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write("order_id,created_time,priority_level,delivery_deadline,weight,volume,"
+                "destination,pickup_location,value\n")
+        for o in orders:
+            pk = "" if o.pickup_location is None else str(o.pickup_location)
+            f.write("%s,%s,%s,%s,%s,%s,%s,%s,%s\n" % (
+                o.order_id, o.created_time, o.priority_level, o.delivery_deadline,
+                o.weight, o.volume, o.destination, pk, o.value))
 
 
-def _naive_pop_best(arr, compare):
-    best = 0
-    for j in range(1, len(arr)):
-        if compare(arr[j], arr[best]):
-            best = j
-    order = arr[best]
-    arr[best] = arr[-1]
-    arr.pop()
-    return order
+def _resolve_vertex(token, graph):
+    token = token.strip()
+    if token == "":
+        return None
+    try:
+        return int(token)
+    except ValueError:
+        if graph is None:
+            raise ValueError("Không biết địa điểm '%s' (cần truyền graph để tra tên)" % token)
+        v = graph.find_vertex_by_name(token)
+        if v == -1:
+            raise ValueError("Địa điểm '%s' không có trong bản đồ" % token)
+        return v
 
 
-def test_interleaved(n=1000):
-    orders = generate_orders(n, seed=7)
-    rng = random.Random(99)
-    pq = PriorityOrderQueue()
-    reference = []
+def load_orders_csv(filepath, graph=None):
+    """Đọc CSV đơn hàng -> danh sách Order. Dòng lỗi được báo và bỏ qua."""
+    orders = []
+    with open(filepath, "r", encoding="utf-8-sig") as f:
+        lines = f.read().split("\n")
+    first = True
+    for lineno in range(len(lines)):
+        line = lines[lineno].strip()
+        if not line or line[0] == "#":
+            continue
+        if first:
+            first = False
+            if line.lower().startswith("order_id"):
+                continue            # dòng tiêu đề
+        p = line.split(",")
+        try:
+            dest = _resolve_vertex(p[6], graph)
+            pickup = _resolve_vertex(p[7], graph) if len(p) > 7 else None
+            value = float(p[8]) if len(p) > 8 and p[8].strip() != "" else None
+            if graph is not None and not graph.has_vertex(dest):
+                raise ValueError("destination %s không có trong bản đồ" % dest)
+            orders.append(Order(p[0].strip(), float(p[1]), int(p[2]), float(p[3]),
+                                float(p[4]), float(p[5]), dest, pickup, value))
+        except (ValueError, IndexError) as ex:
+            print("  [cảnh báo] bỏ qua dòng %d: %s" % (lineno + 1, ex))
+    return orders
+
+
+def run_tests(verbose=True):
+    """Kiểm thử hàng đợi: FIFO, thứ tự ưu tiên của heap, bộ điều phối với 5000 đơn ngẫu nhiên."""
     ok = True
-    for o in orders:
-        pq.push(o)
-        reference.append(o)
-        if rng.randint(1, 3) == 1:                      # ~1/3 lần có rút
-            got = pq.pop()
-            expected = _naive_pop_best(reference, pq._compare)
-            if got is not expected:
-                ok = False
-    print(f"[Thêm/rút xen kẽ {n} đơn] so với duyệt mảng O(n):",
-          "KHỚP" if ok else "LỆCH")
-    return ok
 
+    def check(cond, msg):
+        nonlocal ok
+        if not cond:
+            ok = False
+            print("  [LỖI]", msg)
 
-# ============================================================ Đo hiệu năng
-def benchmark_priority(sizes=(1000, 5000, 10000, 100000), naive_limit=10000):
-    print("\n[Benchmark priority queue] thêm n đơn rồi rút hết (giây)")
-    print(f"{'n':>8} | {'Heap':>10} | {'Duyệt mảng':>12}")
-    for n in sizes:
-        orders = generate_orders(n)
+    q = StandardOrderQueue()
+    for i in range(100):
+        q.enqueue(Order("O%d" % i, i, 1, 0, 1, 1, 1))
+    check(q.peek().order_id == "O0" and q.dequeue().order_id == "O0" and len(q) == 99, "FIFO")
 
-        pq = PriorityOrderQueue()
-        t0 = time.perf_counter()
-        for o in orders:
-            pq.push(o)
-        while not pq.is_empty():
-            pq.pop()
-        t_heap = time.perf_counter() - t0
-
-        if n <= naive_limit:
-            helper = PriorityOrderQueue()
-            arr = []
-            t0 = time.perf_counter()
-            for o in orders:
-                arr.append(o)
-            while len(arr) > 0:
-                _naive_pop_best(arr, helper._compare)
-            t_naive = "%12.4f" % (time.perf_counter() - t0)
-        else:
-            t_naive = "%12s" % "quá chậm"
-        print(f"{n:>8} | {t_heap:>10.4f} | {t_naive}")
-
-
-def benchmark_fifo(sizes=(10000, 50000, 100000)):
-    print("\n[Benchmark FIFO] thêm n đơn rồi lấy hết (giây)")
-    print(f"{'n':>8} | {'Liên kết':>10} | {'list.pop(0)':>12}")
-    for n in sizes:
-        orders = generate_orders(n)
-
-        q = StandardOrderQueue()
-        t0 = time.perf_counter()
-        for o in orders:
-            q.enqueue(o)
-        while not q.is_empty():
-            q.dequeue()
-        t_linked = time.perf_counter() - t0
-
-        arr = []
-        t0 = time.perf_counter()
-        for o in orders:
-            arr.append(o)
-        while len(arr) > 0:
-            arr.pop(0)
-        t_list = time.perf_counter() - t0
-        print(f"{n:>8} | {t_linked:>10.4f} | {t_list:>12.4f}")
-
-
-def demo():
-    print("=== Demo nhỏ ===")
+    n = 5000
+    orders = generate_orders(n, 100)
     d = OrderDispatcher()
-    d.add_order(Order("ORD_001", 100, PRIORITY_STANDARD, 90000, 5.0, 0.1, "Cau Giay"))
-    d.add_order(Order("ORD_002", 110, PRIORITY_EXPRESS, 3700, 2.0, 0.05, "Ba Dinh"))
-    d.add_order(Order("ORD_003", 120, PRIORITY_FAST, 14500, 8.0, 0.3, "Dong Da"))
-    d.add_order(Order("ORD_004", 130, PRIORITY_EXPRESS, 3730, 1.0, 0.02, "Hoan Kiem"))
-    d.add_order(Order("ORD_005", 140, PRIORITY_STANDARD, 90100, 3.0, 0.2, "Thanh Xuan"))
-    print("Đơn kế tiếp (peek):", d.peek_next_order())
+    for o in orders:
+        d.add_order(o)
+    n_pri = len(d.express_queue)
+    out = []
     while not d.is_empty():
-        print(d.get_next_order())
-    print()
-
-
-if __name__ == "__main__":
-    demo()
-    r1 = test_dispatch_order(10000)
-    r2 = test_interleaved(1000)
-    print("\nKIỂM THỬ:", "TẤT CẢ ĐẠT" if (r1 and r2) else "CÓ LỖI")
-    benchmark_priority()
-    benchmark_fifo()"""
+        out.append(d.get_next_order())
+    check(len(out) == n, "rút đủ đơn")
+    for i in range(n_pri):
+        check(out[i].priority_level >= EXPRESS_THRESHOLD, "đơn ưu tiên ra trước")
+        if i > 0:
+            a, b = out[i - 1], out[i]
+            check(a.priority_level > b.priority_level or
+                  (a.priority_level == b.priority_level and a.created_time <= b.created_time),
+                  "thứ tự (ưu tiên giảm, thời gian tăng)")
+            if not ok:
+                break
+    for i in range(n_pri + 1, n):
+        check(out[i - 1].created_time <= out[i].created_time, "đơn tiêu chuẩn đúng thứ tự đến")
+        if not ok:
+            break
+    try:
+        d.get_next_order()
+        check(False, "phải báo hết đơn")
+    except IndexError:
+        pass
+    if verbose:
+        print("order_queue:", "ĐẠT" if ok else "CÓ LỖI")
+    return ok
