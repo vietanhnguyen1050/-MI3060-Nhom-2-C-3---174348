@@ -1,0 +1,167 @@
+\documentclass[12pt,a4paper]{report}
+
+% Compile with pdfLaTeX. Run twice to update the table of contents and lists.
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\onehalfspacing
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={Tên báo cáo},
+    pdfauthor={Tên sinh viên hoặc nhóm}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{Tên môn học}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\frontmatterchapter}[1]{%
+    \chapter*{#1}%
+    \addcontentsline{toc}{chapter}{#1}%
+}
+
+\begin{document}
+
+% BIA
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{1cm}
+    {\large\textbf{[TÊN TRƯỜNG]}\par}
+    \vspace{0.3cm}
+    {\large\textbf{[TÊN KHOA / VIỆN]}\par}
+
+    \vspace{1.5cm}
+    % Neu co logo, bo comment dong duoi va thay duong dan anh.
+    % \includegraphics[width=3cm]{images/logo.png}\par
+    \vspace{1.5cm}
+
+    {\Large\textbf{BÁO CÁO [MÔN HỌC / ĐỒ ÁN]}\par}
+    \vspace{0.8cm}
+    {\huge\textbf{[TÊN ĐỀ TÀI]}\par}
+
+    \vspace{1.5cm}
+    \begin{tabular}{>{\bfseries}r l}
+        Giảng viên hướng dẫn: & [Họ và tên giảng viên] \\
+        Sinh viên / Nhóm: & [Họ tên hoặc tên nhóm] \\
+        Mã số sinh viên: & [Mã số sinh viên] \\
+        Lớp: & [Mã lớp] \\
+    \end{tabular}
+
+    \vfill
+    {\large [Địa điểm] -- [Năm]\par}
+\end{titlepage}
+
+% CAC PHAN DAU BAO CAO DUNG SO TRANG LA MA.
+\hypersetup{pageanchor=false}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\frontmatterchapter{Lời nói đầu}
+Trình bày bối cảnh, lý do chọn đề tài, mục tiêu và phạm vi của báo cáo.
+Thay nội dung hướng dẫn này bằng phần mở đầu của báo cáo.
+
+\frontmatterchapter{Lời cảm ơn}
+Gửi lời cảm ơn tới giảng viên hướng dẫn, nhà trường, các cá nhân hoặc tổ chức
+đã hỗ trợ thực hiện báo cáo.
+
+\frontmatterchapter{Tóm tắt}
+Tóm tắt ngắn gọn vấn đề, phương pháp thực hiện, kết quả chính và kết luận.
+
+\frontmatterchapter{Danh mục từ viết tắt}
+\begin{longtable}{>{\bfseries}p{3cm} p{10cm}}
+    Từ viết tắt & Ý nghĩa \\
+    \hline
+    [VD: CNTT] & [Công nghệ thông tin] \\
+\end{longtable}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% NOI DUNG CHINH DUNG SO TRANG A RAP.
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+
+\chapter{Giới thiệu}
+\section{Lý do chọn đề tài}
+[Nêu lý do và ý nghĩa của đề tài.]
+
+\section{Mục tiêu và nhiệm vụ}
+[Liệt kê mục tiêu tổng quát, các mục tiêu cụ thể và nhiệm vụ cần thực hiện.]
+
+\section{Đối tượng và phạm vi}
+[Xác định đối tượng nghiên cứu, phạm vi nội dung, thời gian và không gian.]
+
+\section{Phương pháp thực hiện}
+[Mô tả phương pháp thu thập dữ liệu, phân tích hoặc xây dựng giải pháp.]
+
+\section{Cấu trúc báo cáo}
+[Giới thiệu ngắn gọn nội dung các chương.]
+
+\chapter{Cơ sở lý thuyết}
+\section{Các khái niệm liên quan}
+[Trình bày các khái niệm, mô hình và công trình liên quan.]
+
+\section{Công trình nghiên cứu liên quan}
+[Tổng hợp, so sánh các tài liệu và nghiên cứu đã tham khảo.]
+
+\chapter{Phân tích và thiết kế}
+\section{Yêu cầu}
+[Trình bày yêu cầu và tiêu chí đánh giá.]
+
+\section{Quy trình hoặc mô hình đề xuất}
+[Mô tả giải pháp, quy trình, thiết kế hoặc mô hình của đề tài.]
+
+\chapter{Kết quả và thảo luận}
+\section{Kết quả đạt được}
+[Trình bày kết quả bằng văn bản, hình ảnh, bảng hoặc số liệu.]
+
+\section{Đánh giá}
+[Đối chiếu kết quả với mục tiêu; nêu ưu điểm, hạn chế và nguyên nhân.]
+
+\chapter{Kết luận và hướng phát triển}
+\section{Kết luận}
+[Tóm tắt những nội dung và kết quả chính.]
+
+\section{Hướng phát triển}
+[Nêu các đề xuất hoặc hướng phát triển tiếp theo.]
+
+\frontmatterchapter{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+    \bibitem{tailieu-sach}
+    [Họ tên tác giả], \textit{[Tên sách]}, [Nhà xuất bản], [Năm].
+
+    \bibitem{tailieu-web}
+    [Tên tác giả hoặc tổ chức], ``[Tên trang hoặc bài viết],'' [Năm].
+    Truy cập tại: \url{https://example.com/}
+\end{thebibliography}
+
+\appendix
+\chapter{Phụ lục}
+[Đưa dữ liệu, bảng hỏi, mã nguồn hoặc nội dung bổ sung vào đây.]
+
+\end{document}

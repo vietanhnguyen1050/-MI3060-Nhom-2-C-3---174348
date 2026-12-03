@@ -1,0 +1,314 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage[english]{babel}
+\usepackage[left=3cm,right=3cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\usepackage{fancybox,graphicx}
+\usepackage[unicode]{hyperref}
+\fancyhf{}
+\fancyhead[L]{Faculty of Mathematics and Informatics}
+\fancyhead[C]{}
+\fancyhead[R]{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{2pt}
+\renewcommand{\footrulewidth}{2pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \fancyhead[L]{Faculty of Mathematics and Informatics}
+  \renewcommand{\headrulewidth}{2pt}
+  \renewcommand{\footrulewidth}{2pt}
+}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1cm}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{3pt}
+\fbox{\begin{minipage}{15cm}
+\vspace*{0.05cm}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.1pt}
+\centering
+\fbox{\begin{minipage}{14.9cm}
+\centering
+	\vspace{0.5cm}
+	{\fontsize{11pt}{1}\selectfont\textbf{HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}}
+	\\
+	{\fontsize{14pt}{1}\selectfont\textbf{FACULTY OF MATHEMATICS AND INFORMATICS}}
+	\\[1cm]
+	\includegraphics[scale=0.5]{hust_logo.jpg} \\[1.2cm]
+	\textbf{\fontsize{14pt}{1}\selectfont\textbf{ REPORT}}\\
+\vspace{0.5cm}
+\textbf{\fontsize{17pt}{1}\selectfont\textbf{ INTRODUCTION TO}}\\
+\textbf{\fontsize{17pt}{1}\selectfont\textbf{ MANAGEMENT INFORMATION SYSTEMS}}\\
+\vspace{1cm}
+\begin{tabular}{@{}r c l@{}}
+	\textbf{Instructor} & : & Faculty of Mathematics and Informatics \\[0.3cm]
+	\textbf{Participating students} & : & \begin{tabular}[t]{@{}l l@{}}Group 1 & \\[0.1cm]
+Phan Nguyên An & --\hspace{0.5cm}202518727 \\[0.1cm]
+Lê Phan Anh & --\hspace{0.5cm}202518729\\[0.1cm]
+Nguyễn Việt Anh & --\hspace{0.5cm}202518731\\[0.3cm]
+\end{tabular}\\
+\textbf{Class} & : & MI2-01 K70 \\
+\end{tabular}\\
+\vspace*{2cm}
+\textbf{{\large HANOI - 2026}}\\
+\vspace{1cm}
+\end{minipage}}
+\vspace*{0.05cm}
+\end{minipage}}
+\end{titlepage}
+\pagestyle{fancy}
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+\paragraph\quad{To complete this report, we would like to express our gratitude to the Faculty of Mathematics and Informatics for designing the necessary courses in the curriculum of the Management Information Systems program, which provided a foundation for our report.}
+\paragraph\quad{We would also like to sincerely thank the professors and alumni of the Faculty of Mathematics and Informatics for their guidance and for sharing their knowledge, enabling us to gain the necessary understanding and apply it to this report. During the research process, we have acquired valuable knowledge and essential skills that will undoubtedly serve as a solid foundation for our future endeavors.}
+\paragraph\quad{Due to time constraints, as well as our limited experience and knowledge, the report inevitably contains some shortcomings. We sincerely hope to receive valuable feedback from our professors.}
+\paragraph\quad{Finally, we wish our professors good health, success, and happiness.}
+\pagenumbering{arabic}
+\chapter{Introduction to Management Information Systems (MIS)}
+\section{Overview of MIS}
+\paragraph\quad{Fundamentally, MIS focuses on the integration of people, hardware, and procedures to provide timely and precise data for strategic decision-making within an enterprise.}\\[0.5cm]
+\includegraphics[scale=0.555]{mis1.jpg}
+\paragraph\quad{MIS focuses on the design, administration, and operation of information systems and data analytics. It serves as a bridge between organizational stakeholders and IT specialists, ensuring operational efficiency and creating a sustainable competitive advantage for the enterprise.}
+\paragraph\quad{Students majoring in Management Information Systems are equipped with robust professional knowledge and essential soft skills. The curriculum covers IT project management, web programming, networking, and communications. Furthermore, the program emphasizes the development of logical thinking, teamwork, and time management skills. Upon graduation, students are capable of applying mathematical models and managing IT applications within organizational activities. They are prepared to solve complex problems such as data mining, data security, risk management, statistics, forecasting, and decision support. These skills are applicable across diverse sectors including Corporate Management, Economics and Finance, Information Security, e-Marketing, and e-Business.}
+\paragraph\quad{The MIS program is ideally suited for individuals with a passion for Technology, Programming, Data Science, Business Administration, and Marketing.[1]}\\
+\section{Educational Objectives of MIS}
+\paragraph\quad{The MIS curriculum aims to equip graduates with comprehensive professional knowledge of information technology applied in business, as well as a firm command of business processes and corporate management.}
+\paragraph\quad{The program is designed to produce specialists who clearly understand the synergy between technology, management, and human factors within a management information system, and who can utilize these systems to resolve organizational management issues.}
+\paragraph\quad{The program's objective is to develop Management Information Systems experts capable of analyzing, designing, developing, implementing, and operating applied information systems projects within the fields of economics and management.}
+\paragraph\quad{The educational goal is to empower Management Information Systems experts to identify, evaluate, select, propose, and advise on solutions based on modern information technology and data platforms to resolve specific administrative problems in organizational management and operations; it further cultivates the capability and vision to apply modern management technologies to enhance administrative efficiency, thereby strengthening the competitive advantage of enterprises in the context of international integration.}
+\paragraph\quad{The curriculum is committed to fostering a workforce characterized by strong professional ethics and integrity. [2]}
+\section{Curriculum Structure of MIS}
+\subsection{Mathematical Foundations}
+\paragraph\quad{The Mathematics and Basic Sciences module serves as a vital foundation, enabling students to develop logical thinking, analytical capabilities, and problem-solving skills—all of which are core elements in the field of Management Information Systems.}
+\paragraph\quad{Notable course modules include:}
+\begin{itemize}
+\item \textbf{Advanced Mathematics}: Provides knowledge in Calculus and Linear Algebra, supporting system modeling and analysis.
+\item \textbf{Probability and Statistics}: Serves as the foundation for data analysis and decision-making in management and business.
+\item \textbf{Discrete Mathematics}: Familiarizes students with algorithmic thinking and data structures.
+\item \textbf{General Informatics}: Offers fundamental knowledge of computers, operating systems, and information technology applications.
+\end{itemize}
+\paragraph\quad{This block of knowledge establishes the prerequisite for students to approach specialized subjects such as Databases, Systems Analysis and Design, and Data Analytics.}
+\subsection{MIS Foundations}
+\paragraph\quad{This represents the most critical body of knowledge, enabling students to clearly understand the essence of Management Information Systems and the interplay between information technology and corporate governance.}
+\paragraph\quad{The core course modules include:}
+\begin{itemize}
+\item \textbf{Introduction to Management Information Systems}: Provides an overview of MIS, its roles, and its applications within an enterprise.
+\item \textbf{Databases}: Focuses on the design, construction, and management of data to support administrative operations.
+\item \textbf{Systems Analysis and Design}: Covers requirement gathering and business process modeling.
+\item \textbf{Programming Techniques}: Equips students with the fundamental techniques that a professional programmer must master to write efficient source code.
+\item \textbf{General Economics}: Provides foundational knowledge of the market economy.
+\end{itemize}
+\paragraph\quad{This knowledge block empowers students to develop competencies in business analysis, as well as the design and implementation of information systems in practical environments.}
+\subsection{Supporting Knowledge}
+\paragraph\quad{The supplementary knowledge block helps students broaden their understanding of economics, management, and professional skills, creating a competitive advantage when working in corporate environments.}
+\paragraph\quad{Notable course modules include:}
+\begin{itemize}
+\item \textbf{Principles of Management}: Enables students to grasp fundamental management functions and the methods of organizational operations.
+\item \textbf{Business Culture and Entrepreneurship}: Equips students with an understanding of corporate culture while fostering innovative thinking and an entrepreneurial spirit.
+\item \textbf{Applied Psychology}: Provides insights into human behavior and psychology in the workplace, supporting students in enhancing their communication and teamwork capabilities.
+\end{itemize}
+\paragraph\quad{These subjects allow students to clearly understand the business context and improve their interpersonal skills within a professional setting.}
+\subsection{Application-Oriented Electives by Modules}
+\paragraph\quad{The elective knowledge block allows students to specialize according to their personal interests and labor market demands.}
+\paragraph\quad{Students can choose one of three primary modules:}
+\subsubsection*{\qquad{Module 1: Management Informatics}}
+\begin{itemize}
+\item \textbf{Object-Oriented Programming}: Equips students with the knowledge and skills to build management applications using the object-oriented model.
+\item \textbf{IT Project Management}: Provides methodologies for planning, organizing, and managing information technology projects.
+\item \textbf{Web Technology and E-Business}: Introduces web technologies and their specific applications within e-commerce.
+\end{itemize}
+\subsubsection*{\qquad{Module 2: Data Science in Economics and Management}}
+\begin{itemize}
+\item \textbf{Data Analysis}: Equips students with skills in processing and analyzing data to support management activities.
+\item \textbf{Data Warehousing and Business Intelligence}: Provides knowledge on constructing data warehouses and mining information for decision support.
+\item \textbf{Business Analytics}: Focuses on applying data and analytical models to improve business performance.
+\end{itemize}
+\subsubsection*{\qquad{Module 3: Mathematical Applications in Economics}}
+\begin{itemize}
+\item \textbf{Time Series Analysis}: Involves the analysis and forecasting of economic fluctuations over time.
+\item \textbf{Econometrics}: Applies mathematical and statistical models to economic and business analysis.
+\item \textbf{Corporate Finance}: Analyzes and manages financial issues within an enterprise.
+\end{itemize}
+\subsection{Internship and Graduation Thesis}
+\paragraph\quad{The Technical Internship and Bachelor's Thesis represent the final stages that enable students to apply their acquired knowledge to practical environments:}
+\begin{itemize}
+\item \textbf{Technical Internship}: Students work within an enterprise to gain direct exposure to information system operational processes and to refine their professional skills.
+\item \textbf{Bachelor's Thesis}: Students undertake a research topic or develop a comprehensive information system under the supervision of a faculty advisor.
+\end{itemize}
+\paragraph\quad{This phase assists students in perfecting their professional competencies, ensuring they are fully prepared for the labor market upon graduation.}
+\subsection{Hanoi University of Science and Technology Management Information Systems Major Curriculum}
+\includegraphics[scale=0.68]{hustc1.jpeg}
+\newpage
+\subsection*{}
+\includegraphics[scale=0.68]{hustc2.jpeg}
+\newpage
+\section{Future Development Trends in the Management Information Systems Industry}
+\paragraph\quad{In the context of the powerful Fourth Industrial Revolution, the field of Management Information Systems (MIS) is increasingly asserting its pivotal role in the management and operation of organizations and enterprises. MIS is no longer merely a tool for data storage and processing; it has evolved into a strategic foundation that enables businesses to enhance their competitive advantage and adapt rapidly to market fluctuations.}
+\begin{itemize}
+\item \textbf{Accelerating Comprehensive Digital Transformation}: In the future, digital transformation will continue to be the dominant trend within the MIS sector. Enterprises are increasingly prioritizing the construction of integrated information systems that ensure synchronous connectivity across all departments and functions. Leveraging Big Data in combination with intelligent analytics empowers managers to make rapid, accurate decisions based on empirical data rather than intuition.
+
+\item \textbf{Application of Data and Intelligent Analytics}: Future MIS will evolve beyond merely providing information to focusing on analysis, forecasting, and strategic decision support. Business Intelligence (BI) systems and advanced data analytics assist enterprises in identifying market trends, customer behavior, and potential risks, thereby establishing a foundation for sustainable development plans.
+
+\item \textbf{Expanding Connectivity and Global Integration}: The advancement of the Internet, cloud computing, and digital platforms allows MIS to transcend the limitations of time and space. Businesses can manage operations remotely, strengthen collaborations with international partners, and expand into global markets. MIS serves as a bridge, enabling organizations to operate flexibly within a digitized business environment.
+
+\item \textbf{Development of E-commerce and Digital Marketing}: In the coming years, MIS will become more deeply intertwined with e-commerce and digital marketing systems. Integrating customer data from multiple channels allows businesses to personalize products and services while enhancing the user experience. This is a critical factor in building long-term customer relationships in highly competitive environments.
+
+\item \textbf{Process Automation and Standardization}: The trend toward automation in management and production is becoming increasingly distinct. MIS supports enterprises in standardizing processes according to international standards such as ISO, minimizing human error, reducing costs, and improving the quality of products and services. ERP, CRM, and SCM systems will continue to be refined and widely implemented.
+
+\item \textbf{Application of Artificial Intelligence and Robotics}: Artificial Intelligence (AI), Machine Learning (ML), and Robotic Process Automation (RPA) are standout trends in the future of the MIS industry. These technologies automate repetitive tasks, support the analysis of complex data, and optimize resource utilization. Consequently, businesses can boost productivity and focus more on creative and strategic activities.
+\end{itemize}
+\paragraph\quad{In the future, the Management Information Systems field will continue to experience robust growth, closely linked to the progress of digital transformation and technological innovation. Effectively capturing and applying the aforementioned trends will not only help businesses improve management efficiency but also create a solid foundation for sustainable development in the digital economy.}
+\chapter{The Labor Market for MIS Graduates}
+\section{Demand for MIS Graduates}
+\paragraph\quad{Globally, according to a survey on job positions and careers by \textit{The Wall Street Journal} (2011), graduates of Management Information Systems (MIS) programs in developed countries enjoy high starting salaries and significant career satisfaction. In the United States, MIS ranks 15th out of 144 professions in terms of starting salary and is positioned within the top five industries for job satisfaction.}
+\paragraph\quad{In Vietnam, human resources in the field of MIS are currently in high demand but remain scarce. Many organizations and enterprises have a profound need for a workforce that possesses a firm grasp of fundamental knowledge in management, business, informatics, information systems, and applied mathematical models. Furthermore, they seek professionals with in-depth expertise and technical skills in designing, operating, and managing business-information systems, along with the capacity to synthesize and analyze information to support the planning and execution of IT development projects.}
+\paragraph\quad{In this era of rapid IT advancement, the rational and effective application of information technology resources within an enterprise is of vital importance. Information technology is gradually permeating every aspect of business—from marketing and sales to operations, production, and corporate governance. It creates a competitive advantage for Vietnamese enterprises domestically and on a global scale. This is evidenced by the use of IT to increase revenue and customer acquisition, optimize and automate production processes, and provide decision support to maximize profits and enhance the value of the workforce.}
+\paragraph\quad{Consequently, graduates of the Management Information Systems program possess a distinct advantage and play a crucial role in the developmental trajectory of enterprises. They hold the potential to become future administrators, chief executives, and business development leaders.[3]}
+\section{Career Opportunities}
+\paragraph\quad{Graduates of the Management Information Systems program are equipped with both foundational and in-depth knowledge of information technology, information systems, and corporate governance. On this basis, learners are capable of undertaking a variety of professional roles within enterprises, socio-economic organizations, state management agencies, and educational or research institutions. The primary job clusters are categorized as follows:}
+\subsection*{\fontsize{16pt}{12pt}\selectfont Consultants}
+\paragraph\quad{Consultants perform advisory activities, proposing and implementing information technology solutions to help businesses enhance management efficiency and improve production and business operations.}\\
+\includegraphics[scale=0.63]{career1.jpg}
+\paragraph\quad\textbf{IT Implementation Consultant}
+\begin{itemize}
+\item \textbf{Job Description}: Evaluate existing IT infrastructure, propose appropriate solutions, and guide businesses through implementation. Support software integration, set up internal networks, and manage data. Monitor post-implementation performance and suggest improvements where necessary.
+\item \textbf{Job Requirements}: In-depth knowledge of IT and corporate governance; analytical and problem-solving skills; strong communication and project management skills.
+\item \textbf{Salary Range}: 15-40 million VND/month, depending on company scale and experience.
+\end{itemize}
+\paragraph\quad\textbf{ERP (Enterprise Resource Planning) Consultant}
+\begin{itemize}
+\item \textbf{Job Description}: Analyze business needs to propose and deploy ERP systems tailored to the enterprise's scale. Integrate accounting, HR, inventory, and production processes. Train employees on effective ERP usage and supervise system operations.
+\item \textbf{Job Requirements}: Knowledge of ERP software (e.g., SAP, Oracle, Microsoft Dynamics), business analysis, project implementation skills, and the ability to manage organizational change.
+\item \textbf{Salary Range}: 20-50 million VND/month, depending on scale and experience.
+\end{itemize}
+\subsection*{\fontsize{16pt}{12pt}\selectfont Analysts}
+\paragraph\quad{Analysts play a vital role in collecting, processing, and transforming business requirements and data into technological solutions and information that serve management purposes.}\\
+\includegraphics[scale=0.64]{career2.jpg}
+\paragraph\quad\textbf{System Analyst}
+\begin{itemize}
+\item \textbf{Job Description}: Analyze technical and business requirements to design systems that meet enterprise needs. Test and ensure system stability, proposing upgrades when necessary. Interface between the programming team and clients to ensure all requirements are met.
+\item \textbf{Job Requirements}: Knowledge of systems analysis, databases, basic programming, and problem-solving skills.
+\item \textbf{Salary Range}: 10-40 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Business Analyst}
+\begin{itemize}
+\item \textbf{Job Description}: Gather, analyze, and document business requirements; propose solutions to optimize processes. Create analytical documentation and guide the project team through implementation. Oversee the execution of changes to ensure effectiveness.
+\item \textbf{Job Requirements}: Communication skills, data analysis, business domain knowledge, and teamwork abilities.
+\item \textbf{Salary Range}: 13-40 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Data Analyst}
+\begin{itemize}
+\item \textbf{Job Description}: Collect, process, and analyze data to provide information for decision support. Create reports, charts, and forecasts; propose data-driven strategies. Coordinate with various departments to improve processes based on analytical results.
+\item \textbf{Job Requirements}: Proficiency in Excel, SQL, and BI tools (Power BI, Tableau); data visualization skills and an analytical mindset.
+\item \textbf{Salary Range}: 10-30 million VND/month.
+\end{itemize}
+\vspace*{2cm}
+\subsection*{\fontsize{16pt}{12pt}\selectfont Administrative and Management Specialists}
+\paragraph\quad{Administrative specialists are responsible for operating, maintaining, and ensuring the security of information technology systems within an organization.}\\
+\includegraphics[scale=0.62]{career3.jpg}
+\paragraph\quad\textbf{IT Systems Administrator}
+\begin{itemize}
+\item \textbf{Job Description}: Oversee and maintain software and hardware systems to ensure continuous operation. Perform system updates, upgrades, and troubleshoot technical issues. Monitor security, perform data backups, and optimize system performance.
+\item \textbf{Job Requirements}: Knowledge of networking, servers, and security; rapid troubleshooting capabilities and IT infrastructure management skills.
+\item \textbf{Salary Range}: 20-40 million VND/month.
+\end{itemize}
+\vspace*{1cm}
+\paragraph\quad\textbf{Database Administrator}
+\begin{itemize}
+\item \textbf{Job Description}: Manage, maintain, and optimize databases while ensuring data integrity and security. Execute backup and recovery procedures and perform performance tuning. Provide data support to developers and other departments as required.
+\item \textbf{Job Requirements}: Proficiency in SQL; deep understanding of database management systems (DBMS), security protocols, and performance optimization.
+\item \textbf{Salary Range}: 10-45 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Web/E-commerce Systems Administrator}
+\begin{itemize}
+\item \textbf{Job Description}: Manage and maintain websites and e-commerce platforms to ensure maximum uptime and security. Optimize user experience (UX), monitor web traffic, and resolve technical glitches. Support the integration of marketing tools and web analytics.
+\item \textbf{Job Requirements}: Knowledge of Content Management Systems (CMS), web servers, HTML/CSS, web security, and troubleshooting.
+\item \textbf{Salary Range}: 12-25 million VND/month.
+\end{itemize}
+\newpage
+\subsection*{\fontsize{16pt}{12pt}\selectfont Research and Teaching}
+\paragraph\quad{The research and teaching cluster contributes directly to educational activities, scientific research, and knowledge transfer within the fields of information systems and management.}\\
+\includegraphics[scale=0.63]{career4.jpg}
+\paragraph\quad\textbf{Faculty Members/Lecturers (Vocational Schools, Colleges, Universities)}
+\begin{itemize}
+\item \textbf{Job Description}: Teach courses related to IT, Management, or Basic Sciences; supervise practical sessions; design lesson plans; and participate in curriculum development. Support student research, guide graduation theses, and engage in other training activities.
+\item \textbf{Job Requirements}: Master's degree or higher, teaching experience, effective communication, and classroom management skills.
+\item \textbf{Salary Range}: 10-25 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Researchers}
+\begin{itemize}
+\item \textbf{Job Description}: Conduct technological research, develop new solutions, and publish scientific findings. Participate in research projects, testing, and writing professional reports. Collaborate with departments and enterprises to apply research results.
+\item \textbf{Job Requirements}: Research capabilities, scientific report writing skills, data analysis proficiency, and creative thinking.
+\item \textbf{Salary Range}: 15-35 million VND/month.
+\end{itemize}
+\subsection*{\fontsize{16pt}{12pt}\selectfont Related Fields}
+\paragraph\quad{Beyond the aforementioned roles, Management Information Systems graduates are also well-positioned to take on positions related to software development.}\\
+\paragraph\quad\textbf{Software Developer}
+\begin{itemize}
+\item \textbf{Job Description}: Design, code, test, and deploy software according to project requirements. Support maintenance, upgrades, and application performance improvements. Coordinate with other departments to ensure software meets user needs.
+\item \textbf{Job Requirements}: Proficiency in programming languages, understanding of the Software Development Life Cycle (SDLC), and teamwork skills.
+\item \textbf{Salary Range}: 13-40 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Software Engineer}
+\begin{itemize}
+\item \textbf{Job Description}: Participate in the entire software development lifecycle, from requirement analysis to design, coding, and testing. Monitor product quality, optimize algorithms, and ensure security. Support the training of junior developers when necessary.
+\item \textbf{Job Requirements}: In-depth programming knowledge, expertise in algorithms and software design, and strong problem-solving abilities.
+\item \textbf{Salary Range}: 13-40 million VND/month.
+\end{itemize}
+\paragraph\quad\textbf{Programmer}
+\begin{itemize}
+\item \textbf{Job Description}: Write code, debug, develop, and maintain software applications. Participate in testing, document source code, and collaborate with project teams. Assist in software optimization and functional upgrades.
+\item \textbf{Job Requirements}: Programming and testing skills, logical thinking, and teamwork abilities.
+\item \textbf{Salary Range}: 12-50 million VND/month.
+\end{itemize}
+\section{Workplaces for MIS Graduates}
+\paragraph\quad\fontsize{16pt}{12pt}\textbf{IT and telecommunications corporations, data analysis centers, information processing facilities, and scientific computing centers.}\\
+\includegraphics[scale=0.44]{company1.jpg}
+\paragraph\quad\fontsize{16pt}{12pt}\textbf{Banks, insurance companies, and financial corporations.}\\
+\includegraphics[scale=0.56]{company2.jpg}
+\paragraph\quad\fontsize{16pt}{12pt}\textbf{Research institutes and universities.}\\
+\includegraphics[scale=0.51]{company3.jpg}\\
+\section{Essential Skills for MIS Graduates}
+\subsection*{Technical Skills}
+\paragraph\quad{Technical skills serve as the foundation for students to perform tasks related to the analysis, design, implementation, and management of information systems in an enterprise. These include:}
+\begin{itemize}\fontsize{12pt}{10pt}
+\item \fontsize{12pt}{10pt}\textbf{Information Systems Analysis and Design}: Students must know how to gather business requirements, analyze processes, and design appropriate information system solutions. For example, when participating in an ERP or CRM implementation project, students must clearly define necessary functions and related data to ensure effective system operation.
+\item \fontsize{12pt}{10pt}\textbf{Database Management and Mining}: Proficiency in using database management systems (SQL, MySQL, Oracle) to store, query, and report data is mandatory. The ability to analyze data from databases supports businesses in making fast and accurate decisions.
+\item \fontsize{12pt}{10pt}\textbf{Data Analysis Tool Proficiency}: Students need to be proficient in tools such as Advanced Excel, Power BI, Tableau, or Python/R to perform reporting, data visualization, and business analytics.
+\item \fontsize{12pt}{10pt}\textbf{Programming and Information Technology}: Knowledge of object-oriented programming, web technologies, network administration, and enterprise software systems helps students deploy and manage information systems effectively.
+\end{itemize}
+\subsection*{Soft Skills}
+\paragraph\quad{Soft skills play a crucial role in coordinating between technical and management departments, helping students integrate and thrive in a corporate environment. Key soft skills include:}
+\begin{itemize}\fontsize{12pt}{10pt}
+\item \fontsize{12pt}{10pt}\textbf{Communication and Presentation}: Students must clearly present technical solutions and analytical results to stakeholders, including senior management and non-IT colleagues.
+\item \fontsize{12pt}{10pt}\textbf{Teamwork and Collaboration}: In system implementation projects, students need to coordinate with various departments, share tasks, and resolve conflicts effectively.
+\item \fontsize{12pt}{10pt}\textbf{Time Management and Problem-Solving}: The ability to plan, prioritize work, and handle arising issues helps students complete projects on schedule.
+\end{itemize}
+\subsection*{Language Skills and Self-Learning}
+\paragraph\quad{In the context of international integration and digital transformation, foreign language skills—particularly technical English—are a mandatory requirement. Students must be able to read and understand technical documentation, manuals, write reports, and give presentations in English.}
+\paragraph\quad{Furthermore, self-learning and updating new technologies are decisive factors in a student's competitive edge. Information technology changes rapidly; therefore, students must proactively research, experiment with, and apply new technologies, software, and management models into practice.}
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{References}
+\bibitem{ref1}
+https://ts.hust.edu.vn/training-cate/nganh-dao-tao-dai-hoc/he-thong-thong-tin-quan-ly
+\bibitem{ref2}
+https://tuyensinh.uel.edu.vn/chuong-trinh-dao-tao-nganh-he-thong-thong-tin-quan-ly/ 
+\bibitem{ref3}
+https://fami.hust.edu.vn/tin-tuc-dao-tao/gioi-thieu-chuyen-nganh-dao-tao-he-thong-thong-tin-quan-ly-2/ 
+\bibitem{ref4}
+https://www.vietnamworks.com/muc-luong
+\bibitem{ref5}
+https://vn.joboko.com/blog/nganh-he-thong-thong-tin-quan-ly-nwi4315 
+\end{thebibliography}
+\end{document}

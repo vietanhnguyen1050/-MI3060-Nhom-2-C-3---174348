@@ -1,0 +1,150 @@
+\documentclass[12pt,a4paper]{report}
+
+% Compile with pdfLaTeX. Copy the examples you need into your report.
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\onehalfspacing
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false
+}
+
+\begin{document}
+
+\chapter{Ví dụ các thành phần LaTeX}
+
+\section{Đoạn văn và định dạng chữ}
+Đây là một đoạn văn. Để bắt đầu đoạn mới, hãy để một dòng trống trong mã nguồn.
+Có thể \textbf{in đậm}, \textit{in nghiêng}, \underline{gạch chân},
+\texttt{chữ kiểu mã} hoặc dùng \emph{nhấn mạnh}.
+
+\noindent Dùng \verb|\noindent| để bỏ thụt đầu dòng ở đoạn hiện tại.
+
+\section{Tiêu đề và danh sách}
+\subsection{Danh sách không thứ tự}
+\begin{itemize}
+    \item Mục thứ nhất
+    \item Mục thứ hai
+    \begin{itemize}
+        \item Mục con
+    \end{itemize}
+\end{itemize}
+
+\subsection{Danh sách có thứ tự}
+\begin{enumerate}
+    \item Bước thứ nhất
+    \item Bước thứ hai
+\end{enumerate}
+
+\section{Xuống dòng, ngắt trang và đường kẻ}
+Để xuống dòng trong cùng đoạn, dùng \verb|\\|.\par
+Để kết thúc đoạn và bắt đầu đoạn mới, dùng \verb|\par| hoặc để một dòng trống.
+\par
+Khoảng cách dọc: \verb|\vspace{0.5cm}|. Có thể cần \verb|\vspace*{...}|
+ở đầu trang.
+
+\vspace{0.3cm}
+\noindent Đường kẻ ngang:
+\par\noindent\rule{\textwidth}{0.4pt}
+
+Ngắt trang: \verb|\newpage| hoặc \verb|\clearpage|. Lệnh \verb|\clearpage|
+cũng đặt các hình và bảng đang chờ trước khi sang trang.
+
+\section{Chèn hình ảnh}
+Đặt tệp hình trong thư mục dự án, ví dụ \texttt{images/hinh-minh-hoa.png}.
+Thay đường dẫn và kích thước theo nhu cầu.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{images/hinh-minh-hoa.png}
+        {\includegraphics[width=0.65\textwidth]{images/hinh-minh-hoa.png}}
+        {\fbox{\parbox[c][3cm][c]{0.6\textwidth}{\centering
+            Thay bằng hình ảnh của bạn}}}
+    \caption{Ví dụ hình có chú thích và nhãn}
+    \label{fig:hinh-vi-du}
+\end{figure}
+
+Tham chiếu: Hình~\ref{fig:hinh-vi-du}. Để chèn ảnh, dùng
+\verb|\includegraphics| và đặt chiều rộng cùng đường dẫn tệp.
+
+\section{Bảng}
+\begin{table}[H]
+    \centering
+    \caption{Bảng dùng booktabs}
+    \label{tab:vi-du}
+    \begin{tabular}{lcc}
+        \toprule
+        Hạng mục & Giá trị 1 & Giá trị 2 \\
+        \midrule
+        Mục A & 10 & 20 \\
+        Mục B & 15 & 25 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Tham chiếu bảng: Bảng~\ref{tab:vi-du}. Để tạo bảng đơn giản, dùng
+\verb|\begin{tabular}{lc}|; ký hiệu \verb|l|, \verb|c|, \verb|r| lần lượt
+căn trái, giữa và phải.
+
+\subsection{Bảng tự co giãn theo chiều rộng}
+\begin{table}[H]
+    \centering
+    \caption{Bảng dùng tabularx}
+    \begin{tabularx}{\textwidth}{lXr}
+        \toprule
+        Tên & Mô tả (cột X tự co giãn) & Số lượng \\
+        \midrule
+        Ví dụ & Nội dung dài sẽ tự xuống dòng trong cột này. & 3 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Công thức toán}
+Công thức trong dòng: $a^2+b^2=c^2$.
+\begin{equation}
+    E = mc^2
+    \label{eq:einstein}
+\end{equation}
+Tham chiếu công thức~\ref{eq:einstein}.
+
+\section{Trích dẫn, chú thích và liên kết}
+Gắn chú thích cuối trang\footnote{Nội dung chú thích đặt ở đây.}
+và liên kết tới \url{https://www.example.com/}.
+
+\begin{thebibliography}{9}
+    \bibitem{mau-tai-lieu}
+    [Tác giả], \textit{[Tên tài liệu]}, [Nhà xuất bản], [Năm].
+\end{thebibliography}
+Trích dẫn tài liệu: \cite{mau-tai-lieu}.
+
+\section{Trích dẫn khối}
+\begin{quote}
+    Dùng môi trường quote cho một đoạn trích dẫn ngắn.
+\end{quote}
+
+\section{Mã nguồn}
+\begin{lstlisting}[language=Python,caption={Ví dụ mã Python},label={lst:python}]
+def greet(name):
+    return "Hello, " + name
+
+print(greet("LaTeX"))
+\end{lstlisting}
+
+\end{document}
