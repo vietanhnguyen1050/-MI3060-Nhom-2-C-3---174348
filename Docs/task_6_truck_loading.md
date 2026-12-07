@@ -26,14 +26,14 @@
 ```text
 project-root/
 │
-├── truck_loading.py        # File mã nguồn chính chứa Stack & Knapsack DP
-├── route_planner.py        # Nhận thứ tự các điểm dừng giao hàng
-├── order_queue.py          # Lấy danh sách đơn hàng cần bốc xếp
+├── truck_loading.py         # File mã nguồn chính của nhiệm vụ này
+├── order_queue.py           # Lấy đối tượng Order
+├── route_planner.py         # Lấy thứ tự lộ trình để xếp xe LIFO
 ├── Docs/
-│   ├── task.md
 │   ├── task_6_truck_loading.md
-│   └── ...
-└── test.py                 # Kiểm thử bài toán cái túi và quy trình bốc dỡ
+│   └── testing/
+│       └── 06_truck_loading.md
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

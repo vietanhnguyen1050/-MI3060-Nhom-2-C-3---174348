@@ -25,12 +25,13 @@
 ```text
 project-root/
 │
-├── order_tracking.py       # File mã nguồn chính chứa Hash Table & Status Linked List
+├── order_tracking.py        # File mã nguồn chính của nhiệm vụ này
+├── order_queue.py           # Liên kết thông tin Order
 ├── Docs/
-│   ├── task.md
 │   ├── task_7_order_tracking.md
-│   └── ...
-└── test.py                 # Benchmark tra cứu 100.000 đơn hàng và kiểm tra va chạm hàm băm
+│   └── testing/
+│       └── 07_order_tracking.md
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

@@ -26,13 +26,17 @@
 ```text
 project-root/
 │
-├── order_queue.py          # File mã nguồn chính chứa FIFO Queue & Priority Queue
-├── order_tracking.py       # Cập nhật trạng thái đơn (PENDING -> QUEUED)
+├── order_queue.py           # File mã nguồn chính của nhiệm vụ này
+├── graph.py                 # Tham chiếu đỉnh/địa điểm giao hàng
 ├── Docs/
-│   ├── task.md
 │   ├── task_5_order_queue.md
-│   └── ...
-└── test.py                 # Kiểm thử hàng đợi với 10.000+ đơn hàng mô phỏng
+│   └── testing/
+│       └── 01_order_queue.md
+├── testcases/
+│   ├── test_orders_10.csv   # Bộ test 10 đơn hàng
+│   ├── test_orders_100.csv  # Bộ test 100 đơn hàng
+│   └── test_orders_1000.csv # Bộ test 1000 đơn hàng
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

@@ -26,14 +26,14 @@
 ```text
 project-root/
 │
-├── route_planner.py        # File mã nguồn chính chứa TSP (Greedy & DP/Backtracking)
-├── shortest_path.py        # Gọi hàm dijkstra để xây dựng ma trận khoảng cách
-├── graph.py                # Truy cập cấu trúc đồ thị
+├── route_planner.py         # File mã nguồn chính của nhiệm vụ này
+├── graph.py                 # Truy cập cấu trúc đồ thị
+├── shortest_path.py         # Tính ma trận khoảng cách giữa các điểm
 ├── Docs/
-│   ├── task.md
 │   ├── task_4_route_planner.md
-│   └── ...
-└── test.py                 # So sánh chất lượng nghiệm và thời gian giữa các thuật toán
+│   └── testing/
+│       └── 05_route_planner.md
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

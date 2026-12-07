@@ -26,14 +26,14 @@
 ```text
 project-root/
 │
-├── shipper_assign.py       # File mã nguồn chính của nhiệm vụ này
-├── graph.py                # Lấy đồ thị bản đồ
-├── shortest_path.py        # Tận dụng thuật toán Dijkstra hoặc Min-Heap
+├── shipper_assign.py        # File mã nguồn chính của nhiệm vụ này
+├── graph.py                 # Lấy đồ thị bản đồ
+├── shortest_path.py         # Tái sử dụng Dijkstra tìm đường
 ├── Docs/
-│   ├── task.md
 │   ├── task_3_shipper_assign.md
-│   └── ...
-└── test.py                 # Kiểm thử phân công shipper với nhiều kịch bản
+│   └── testing/
+│       └── 04_shipper_assign.md
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

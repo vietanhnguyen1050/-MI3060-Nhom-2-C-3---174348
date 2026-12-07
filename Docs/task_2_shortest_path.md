@@ -27,13 +27,13 @@
 ```text
 project-root/
 │
-├── shortest_path.py        # File mã nguồn chính chứa Min-Heap & Dijkstra
-├── graph.py                # Import cấu trúc Graph đã làm ở Nhiệm vụ 01
+├── shortest_path.py         # File mã nguồn chính của nhiệm vụ này
+├── graph.py                 # Import cấu trúc Graph từ Nhiệm vụ 01
 ├── Docs/
-│   ├── task.md
 │   ├── task_2_shortest_path.md
-│   └── ...
-└── test.py                 # Chạy benchmark hiệu năng thuật toán Dijkstra
+│   └── testing/
+│       └── 03_shortest_path.md
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---

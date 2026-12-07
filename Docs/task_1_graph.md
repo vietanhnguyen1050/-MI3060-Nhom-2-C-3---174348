@@ -24,15 +24,12 @@
 ```text
 project-root/
 │
-├── graph.py                # File mã nguồn chính của nhiệm vụ này
+├── graph.py                 # File mã nguồn chính của nhiệm vụ này
 ├── Docs/
-│   ├── task.md
-│   ├── task_1_graph.md     # Tài liệu đặc tả nhiệm vụ này
-│   └── ...
-├── data/
-│   ├── map_small.txt       # Dữ liệu kiểm thử nhỏ (unit test)
-│   └── map_large.txt       # Dữ liệu mô phỏng khu vực nội thành quy mô lớn
-└── test.py                 # File chạy test kiểm thử hiệu năng
+│   ├── task_1_graph.md      # Tài liệu đặc tả nhiệm vụ này
+│   └── testing/
+│       └── 02_graph_map.md  # Hướng dẫn test bản đồ & đồ thị
+└── test.py                  # File chạy test kiểm thử
 ```
 
 ---
