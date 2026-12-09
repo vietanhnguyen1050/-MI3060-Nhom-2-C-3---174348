@@ -235,59 +235,305 @@ tìm đường, quản lý đơn hàng và hỗ trợ tổ chức hoạt động
 \chapter{Thuật toán}
 \section{Xây dựng thuật toán}
 \subsection{Phân tích bài toán}
-[Mô tả bài toán, dữ liệu đầu vào, kết quả đầu ra và các trường hợp cần xử lý.]
+\hspace*{\parindent}Bài toán điều phối giao hàng nội thành được mô hình hóa gồm các thành phần đầu vào, đầu ra và ràng buộc sau:
+\begin{itemize}
+    \item \textbf{Đầu vào}: (1) Bản đồ khu vực giao hàng biểu diễn dưới dạng đồ thị có trọng số không âm $G = (V, E, W)$, trong đó $V$ là tập các nút giao/kho/điểm giao (đánh số nguyên $0, 1, 2, \dots$), $E$ là tập các tuyến đường (vô hướng hoặc có hướng) và trọng số $w(u,v) \ge 0$ biểu thị khoảng cách (km); (2) Danh sách đơn hàng đọc từ tệp CSV gồm mã đơn, thời điểm tạo, mức độ ưu tiên ($3$: Hỏa tốc, $2$: Nhanh, $1$: Tiêu chuẩn), hạn chót giao, khối lượng, thể tích, điểm giao, điểm lấy hàng và giá trị; (3) Đội ngũ $K$ shipper với vị trí ban đầu và trạng thái rảnh/bận; (4) Sức chứa tối đa của xe ($W_{\max}$, kg) và kích thước lô xử lý mỗi chuyến (\texttt{batch\_size}).
+    \item \textbf{Đầu ra}: Thứ tự xử lý đơn theo mức ưu tiên, kết quả phân công shipper cho từng chuyến, tập đơn được chọn vừa tải trọng xe, lộ trình đi qua các điểm giao, thứ tự bốc xếp hàng lên xe, cùng dòng thời gian cập nhật trạng thái của từng đơn và tệp báo cáo CSV (khi người dùng yêu cầu).
+    \item \textbf{Các trường hợp biên cần xử lý}: Mã đơn trùng lặp khi tiếp nhận sẽ được bỏ qua; đơn có điểm giao không tồn tại trên bản đồ hoặc không có đường đi từ kho (khoảng cách $\infty$) hoặc khối lượng vượt quá sức chứa $W_{\max}$ của xe sẽ được chuyển sang trạng thái \texttt{FAILED} ngay từ bước sàng lọc; các dòng CSV sai định dạng được cảnh báo và bỏ qua để chương trình tiếp tục chạy ổn định.
+\end{itemize}
 
 \subsection{Lựa chọn cấu trúc dữ liệu}
-[Trình bày cấu trúc dữ liệu được lựa chọn và lý do lựa chọn.]
+\hspace*{\parindent}Theo yêu cầu của học phần, toàn bộ các cấu trúc dữ liệu cốt lõi đều được nhóm tự cài đặt bằng Python thuần mà không sử dụng thư viện dựng sẵn như \texttt{networkx}, \texttt{heapq} hay \texttt{collections.deque}.
+
 \subsubsection{Đồ thị biểu diễn bản đồ giao thông (Danh sách kề)}
+Nhóm lựa chọn cấu trúc \textbf{Danh sách kề (Adjacency List)} tự cài đặt thông qua các nút cạnh \texttt{Edge} liên kết đơn và mảng động \texttt{\_adj}. Mỗi đỉnh $u$ giữ con trỏ tới \texttt{Edge} đầu tiên trong danh sách các cạnh đi ra từ $u$, mỗi cạnh lưu đỉnh đích, trọng số, tên đường và con trỏ \texttt{next} (dùng \texttt{\_\_slots\_\_} để giảm bộ nhớ). So với ma trận kề tốn $O(|V|^2)$ bộ nhớ và $O(|V|)$ khi duyệt láng giềng, danh sách kề chỉ tốn $O(|V| + |E|)$ bộ nhớ và duyệt kề trong $O(\deg(u))$, rất phù hợp với mạng lưới đường phố vốn là đồ thị thưa ($\deg(u)$ nhỏ).
+
 \subsubsection{Hàng đợi ưu tiên (Min-Heap, Max-Heap) và Hàng đợi FIFO}
+\begin{itemize}
+    \item \textbf{Min-Heap nhị phân (\texttt{CustomMinHeap})}: Cài đặt trên mảng 1 chiều biểu diễn cây nhị phân đầy đủ (nút cha tại chỉ số $i$, con trái tại $2i+1$, con phải tại $2i+2$) để phục vụ bước lấy đỉnh có khoảng cách nhỏ nhất trong Dijkstra với thời gian $O(\log n)$, thay vì quét toàn mảng tốn $O(|V|)$.
+    \item \textbf{Max-Heap nhị phân (\texttt{PriorityOrderQueue})}: Áp dụng cho các đơn có độ ưu tiên từ ngưỡng \texttt{EXPRESS\_THRESHOLD} ($=2$, gồm đơn Nhanh và Hỏa tốc). Tiêu chí so sánh xét lần lượt: mức ưu tiên lớn hơn, thời gian tạo nhỏ hơn, và mã đơn theo thứ tự từ điển.
+    \item \textbf{Hàng đợi FIFO liên kết (\texttt{StandardOrderQueue}, \texttt{CustomQueue})}: Cài đặt bằng danh sách liên kết đơn có hai con trỏ \texttt{head} và \texttt{tail}, giúp thao tác thêm cuối (\texttt{enqueue}) và lấy đầu (\texttt{dequeue}) đều đạt $O(1)$, khắc phục nhược điểm dồn mảng $O(n)$ của \texttt{list.pop(0)} trong Python.
+\end{itemize}
+
 \subsubsection{Ngăn xếp xếp dỡ hàng hóa (Stack)}
+Để mô phỏng thùng xe chỉ có một cửa bốc dỡ phía sau, nhóm cài đặt cấu trúc \textbf{Ngăn xếp (\texttt{CustomStack})} theo cơ chế LIFO (vào sau ra trước) bằng danh sách liên kết đơn với con trỏ \texttt{top}. Kiện hàng giao sau được đẩy (\texttt{push}) vào trước để nằm sâu bên trong, còn kiện hàng giao đầu tiên được đẩy vào sau cùng để nằm ngay ở đỉnh và lấy ra (\texttt{pop}) trong $O(1)$ tại điểm dừng đầu tiên.
+
 \subsubsection{Bảng băm và Danh sách liên kết theo dõi đơn hàng}
+\begin{itemize}
+    \item \textbf{Bảng băm (\texttt{CustomHashTable})}: Dùng phương pháp nối kết (\textit{Separate Chaining}) với mảng các \texttt{buckets} chứa danh sách liên kết \texttt{HashNode}. Hàm băm chuỗi sử dụng quy tắc Horner với cơ số $P = 131$ và mô-đun $2^{61} - 1$; khi hệ số tải $\alpha = \mathrm{size}/\mathrm{capacity} \ge 0.75$, bảng tự động nhân đôi dung lượng và tái băm để giữ thời gian tra cứu kỳ vọng $O(1)$, nhanh hơn đáng kể so với tìm kiếm tuyến tính $O(N)$.
+    \item \textbf{Danh sách liên kết lịch sử (\texttt{StatusHistory})}: Mỗi đơn hàng gắn một danh sách liên kết đơn có con trỏ \texttt{head} và \texttt{tail} lưu chuỗi sự kiện trạng thái theo thứ tự thời gian, cho phép ghi nhận trạng thái mới ở cuối trong $O(1)$ và truy xuất toàn bộ lịch sử từ cũ đến mới trong $O(K)$ ($K$ là số mốc trạng thái).
+\end{itemize}
 
 \subsection{Thuật toán đề xuất}
-[Mô tả ý tưởng, các bước thực hiện và thiết kế thuật toán.]
 \subsubsection{Tìm đường đi ngắn nhất bằng thuật toán Dijkstra}
+Vì khoảng cách và thời gian trên đường phố không âm ($w \ge 0$), thuật toán Dijkstra đảm bảo tìm đúng đường đi ngắn nhất từ một đỉnh nguồn:
+\begin{enumerate}
+    \item Khởi tạo khoảng cách \texttt{dist} tới mọi đỉnh bằng $\infty$, riêng đỉnh xuất phát bằng $0$; đẩy cặp $(0, \mathrm{start})$ vào \texttt{CustomMinHeap}.
+    \item Trong khi heap chưa rỗng, lấy ra cặp $(d, u)$ nhỏ nhất. Nếu đỉnh $u$ đã được chốt (\texttt{done[u] == True}), bỏ qua (kỹ thuật \textit{xóa lười} thay cho phép giảm khóa trên heap).
+    \item Đánh dấu chốt đỉnh $u$. Nếu truyền tham số \texttt{target} và $u = \mathrm{target}$, dừng sớm vòng lặp.
+    \item Duyệt từng cạnh kề $(u, v, w)$: nếu $d + w < \mathrm{dist}[v]$, cập nhật $\mathrm{dist}[v] = d + w$, lưu vết $\mathrm{prev}[v] = u$ và đẩy $(\mathrm{dist}[v], v)$ vào heap. Cuối cùng truy vết ngược từ đích về nguồn qua mảng \texttt{prev}.
+\end{enumerate}
+
 \subsubsection{Phân công shipper gần nhất bằng BFS và Dijkstra dừng sớm}
+Để giải bài toán ``1 điểm lấy hàng -- $K$ shipper'', thay vì chạy tìm đường $K$ lần từ từng shipper, nhóm chỉ chạy tìm kiếm \textbf{một lần} xuất phát từ điểm lấy hàng và dừng ngay khi gặp shipper rảnh đầu tiên (\textit{Early Exit}):
+\begin{enumerate}
+    \item Chuẩn bị đồ thị tìm kiếm: với đồ thị có hướng, sử dụng đồ thị đảo chiều \texttt{graph.reversed()} để đường lan truyền từ điểm lấy hàng ra ngoài tương ứng với chiều đi thực tế từ shipper tới điểm lấy hàng; với đồ thị vô hướng, giữ nguyên đồ thị.
+    \item Đánh dấu các đỉnh đang có shipper rảnh vào mảng \texttt{marker}.
+    \item Với bài toán đếm số chặng không trọng số, dùng \textbf{BFS} với \texttt{CustomQueue}; với bản đồ có trọng số thực, dùng \textbf{Dijkstra} với \texttt{CustomMinHeap}. Ngay khi lấy ra một đỉnh có \texttt{marker[u] != None}, trả về shipper đó cùng đường đi truy vết ngược qua mảng \texttt{parent}.
+\end{enumerate}
+
 \subsubsection{Lập lộ trình nhiều điểm (Held-Karp DP và Láng giềng gần nhất)}
+Khi một chuyến giao gồm $N$ điểm khách hàng khác nhau, bài toán quy về tìm chu trình ngắn nhất xuất phát từ kho, qua đủ $N$ điểm và quay lại kho (TSP):
+\begin{enumerate}
+    \item Loại trùng các điểm giao và chạy Dijkstra $N+1$ lần (\texttt{build\_cost\_matrix}) để tạo ma trận chi phí thực tế giữa kho và các điểm khách.
+    \item \textbf{Phương pháp chính xác (Held-Karp Bitmask DP)}: Áp dụng khi $N \le 12$ (\texttt{exact\_limit = 12}). Gọi $\mathrm{dp}[\mathrm{mask}][j]$ là chi phí nhỏ nhất xuất phát từ kho, đi qua tập điểm biểu diễn bởi bitmask \texttt{mask} và dừng tại khách $j$. Bảng \texttt{dp} và mảng truy vết \texttt{par} được trải phẳng thành mảng 1 chiều để tiết kiệm chi phí cấp phát.
+    \item \textbf{Phương pháp tham lam (Láng giềng gần nhất)}: Áp dụng khi $N > 12$. Từ vị trí hiện tại, mỗi bước chọn điểm chưa thăm có chi phí nhỏ nhất cho đến khi đi hết các điểm rồi quay về kho.
+\end{enumerate}
+
 \subsubsection{Tối ưu tải trọng xe bằng Quy hoạch động Cái túi 0/1}
+Trước khi lập lộ trình cho một lô đơn hàng, hệ thống dùng \textbf{Quy hoạch động Cái túi 0/1 (\texttt{knapsack\_01})} để chọn tập đơn có tổng giá trị lớn nhất mà tổng khối lượng không vượt quá $W_{\max}$:
+\begin{enumerate}
+    \item Đổi khối lượng thực sang số nguyên theo hệ số \texttt{scale} (mặc định $10$, tương ứng độ chính xác $0{,}1$ kg) và làm tròn lên để bảo đảm không chở quá tải.
+    \item Dùng mảng 1 chiều \texttt{dp[w]} duyệt $w$ giảm dần từ $W$ về $w_i$ theo công thức $\mathrm{dp}[w] = \max(\mathrm{dp}[w], \mathrm{dp}[w - w_i] + v_i)$, đồng thời ghi cờ lựa chọn vào mảng \texttt{take[i][w]} kiểu \texttt{bytearray} để truy vết tập đơn được chọn.
+    \item Các đơn bị loại do vượt tải trọng được trả lại vào \texttt{OrderDispatcher} để chờ chuyến sau. Sau khi có thứ tự điểm giao từ bước TSP, các đơn được sắp theo thứ tự đó rồi đẩy ngược vào \texttt{CustomStack}.
+\end{enumerate}
 
 \subsection{Độ phức tạp thuật toán}
-[Phân tích độ phức tạp thời gian và bộ nhớ.]
 \subsubsection{Độ phức tạp các cấu trúc dữ liệu nền tảng}
+\begin{table}[H]
+    \centering
+    \caption{Độ phức tạp các cấu trúc dữ liệu tự cài đặt}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabular}{|p{3.6cm}|p{4.3cm}|p{3.8cm}|p{2.5cm}|}
+        \hline
+        \textbf{Cấu trúc / Mô-đun} & \textbf{Thao tác chính} & \textbf{Thời gian} & \textbf{Bộ nhớ} \\
+        \hline
+        \texttt{Graph} (\texttt{graph.py}) & \texttt{add\_vertex}, \texttt{add\_edge} & $O(1)$ (khấu hao) & $O(|V| + |E|)$ \\
+        \hline
+        \texttt{Graph} (\texttt{graph.py}) & \texttt{get\_weight}, \texttt{update\_edge\_weight} & $O(\deg(u))$ & $O(1)$ phụ trợ \\
+        \hline
+        \texttt{StandardOrderQueue} & \texttt{enqueue}, \texttt{dequeue}, \texttt{peek} & $O(1)$ & $O(n)$ tổng thể \\
+        \hline
+        \texttt{PriorityOrderQueue} & \texttt{push}, \texttt{pop} / \texttt{peek} & $O(\log n)$ / $O(1)$ & $O(n)$ tổng thể \\
+        \hline
+        \texttt{CustomStack} & \texttt{push}, \texttt{pop}, \texttt{peek} & $O(1)$ & $O(k)$ tổng thể \\
+        \hline
+        \texttt{CustomHashTable} & \texttt{put}, \texttt{get}, \texttt{remove} & $O(1)$ kỳ vọng, $O(N)$ xấu nhất & $O(N + M)$ \\
+        \hline
+        \texttt{StatusHistory} & \texttt{append\_status}, \texttt{get\_full\_history} & $O(1)$ / $O(K)$ & $O(K)$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
 \subsubsection{Độ phức tạp các thuật toán định tuyến và tối ưu}
+\begin{table}[H]
+    \centering
+    \caption{Độ phức tạp các thuật toán chính}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabular}{|p{4.8cm}|p{6.2cm}|p{3.5cm}|}
+        \hline
+        \textbf{Thuật toán} & \textbf{Thời gian} & \textbf{Bộ nhớ phụ trợ} \\
+        \hline
+        Dijkstra + Min-Heap (\texttt{dijkstra}) & $O((|V| + |E|) \log |V|)$ & $O(|V| + |E|)$ \\
+        \hline
+        Dijkstra tuyến tính (\texttt{dijkstra\_linear}) & $O(|V|^2)$ & $O(|V|)$ \\
+        \hline
+        Phân công shipper (BFS / Dijkstra ngược) & $O(|V|+|E|+K)$ / $O((|V'|+|E'|)\log|V|+K)$ & $O(|V|)$ \\
+        \hline
+        Lập ma trận chi phí (\texttt{build\_cost\_matrix}) & $(N + 1) \times O((|V| + |E|) \log |V|)$ & $O(N^2 + N|V|)$ \\
+        \hline
+        TSP Held-Karp DP ($N \le 12$) & $O(N^2 \cdot 2^N)$ & $O(N \cdot 2^N)$ \\
+        \hline
+        TSP Tham lam Nearest Neighbor & $O(N^2)$ & $O(N)$ \\
+        \hline
+        Cái túi 0/1 DP (\texttt{knapsack\_01}) & $O(B \cdot W)$ ($W = \lceil W_{\max} \times \mathrm{scale}\rceil$) & $O(B \cdot W)$ byte \\
+        \hline
+    \end{tabular}
+\end{table}
 
 \section{Thiết kế và phân chia chương trình}
 \subsection{Kiến trúc và phân rã hệ thống}
-[Mô tả các thành phần hoặc mô-đun chính và nhiệm vụ của từng thành phần.]
+\hspace*{\parindent}Chương trình được tổ chức thành 7 mô-đun nghiệp vụ độc lập, một tệp điều phối tổng thể và một tệp kiểm thử:
+\begin{itemize}
+    \item \texttt{graph.py}: Quản lý đồ thị bản đồ có trọng số, kiểm tra liên thông, đảo chiều đồ thị, đọc/ghi tệp \texttt{.txt} và sinh bản đồ lưới kiểm thử.
+    \item \texttt{shortest\_path.py}: Cài đặt \texttt{CustomMinHeap}, thuật toán \texttt{dijkstra} (có dừng sớm), \texttt{dijkstra\_linear} (đối chứng) và truy vết đường đi.
+    \item \texttt{shipper\_assign.py}: Quản lý đối tượng \texttt{Shipper}, cài đặt \texttt{CustomQueue} và các hàm tìm shipper gần nhất (theo BFS, Dijkstra dừng sớm và Dijkstra $K$ lần đối chứng).
+    \item \texttt{route\_planner.py}: Dựng ma trận chi phí, cài đặt thuật toán lập lộ trình TSP (Held-Karp DP, láng giềng gần nhất và vét cạn kiểm chứng) qua hàm \texttt{plan\_multi\_stop\_route}.
+    \item \texttt{order\_queue.py}: Cài đặt đơn hàng \texttt{Order}, hai hàng đợi (\texttt{StandardOrderQueue}, \texttt{PriorityOrderQueue}), bộ điều phối \texttt{OrderDispatcher} cùng chức năng đọc/ghi CSV và sinh dữ liệu mẫu.
+    \item \texttt{truck\_loading.py}: Cài đặt \texttt{CustomStack}, sắp xếp trộn \texttt{\_merge\_sort}, các hàm giải Cái túi 0/1 (DP, tham lam, vét cạn) và xếp dỡ theo lộ trình (\texttt{load\_truck\_for\_route}).
+    \item \texttt{order\_tracking.py}: Cài đặt \texttt{CustomHashTable}, \texttt{StatusHistory} và \texttt{OrderTrackingSystem} với kiểm soát luồng trạng thái hợp lệ từ \texttt{CREATED} đến \texttt{DELIVERED} hoặc \texttt{FAILED}.
+    \item \texttt{main.py} và \texttt{test.py}: Kết nối 7 mô-đun thành quy trình chạy đầu--cuối trên terminal và thực hiện kiểm thử tự động kèm benchmark.
+\end{itemize}
 
 \subsection{Lưu đồ và quy trình xử lý}
-[Trình bày lưu đồ tổng thể và các quy trình xử lý quan trọng.]
+\hspace*{\parindent}Quy trình tích hợp trong hàm \texttt{run\_pipeline} của \texttt{main.py} thực hiện tuần tự qua hai giai đoạn:
+\begin{enumerate}
+    \item \textbf{Giai đoạn tiếp nhận và sàng lọc}: Khởi tạo \texttt{OrderTrackingSystem}, \texttt{OrderDispatcher}, sinh đội ngũ $K$ shipper và chạy \texttt{dijkstra(graph, warehouse)} một lần để biết khả năng tiếp cận mọi đỉnh từ kho. Với từng đơn hàng, kiểm tra trùng mã; đánh dấu \texttt{FAILED} nếu đỉnh giao không tới được hoặc khối lượng vượt tải trọng xe; các đơn hợp lệ được đưa vào \texttt{OrderDispatcher} và ghi nhận trạng thái \texttt{QUEUED}.
+    \item \textbf{Vòng lặp điều phối từng chuyến} (lặp đến khi hàng đợi rỗng):
+    \begin{enumerate}
+        \item Rút tối đa \texttt{batch\_size} đơn có độ ưu tiên cao nhất từ \texttt{OrderDispatcher}.
+        \item Tìm shipper rảnh gần kho nhất bằng \texttt{find\_nearest\_shipper\_dijkstra} trên đồ thị đảo chiều (nếu tất cả đang bận, giải phóng shipper rồi tìm lại).
+        \item Chạy \texttt{knapsack\_01(batch, capacity)} để chọn tập đơn tối ưu vừa tải trọng xe; các đơn dư được trả lại \texttt{OrderDispatcher} cho chuyến sau. Việc chọn tải trọng đặt \textbf{trước} bước lập lộ trình để lộ trình không chứa điểm dừng của đơn bị loại. Ghi nhận trạng thái \texttt{ASSIGNED}.
+        \item Gọi \texttt{plan\_multi\_stop\_route} lập lộ trình khép kín từ kho qua các điểm giao đã chọn.
+        \item Gọi \texttt{load\_truck\_for\_route} đẩy các đơn lên \texttt{CustomStack} theo thứ tự ngược lộ trình (cập nhật \texttt{LOADED} rồi \texttt{IN\_TRANSIT}).
+        \item Lần lượt gọi \texttt{deliver\_next\_stop} (\texttt{pop} LIFO) tại từng điểm dừng, tính thời điểm đến (với quy đổi $2{,}0$ phút/km), kiểm tra trễ hạn và cập nhật trạng thái \texttt{DELIVERED}, cuối cùng giải phóng shipper về kho.
+    \end{enumerate}
+\end{enumerate}
 
 \subsection{Thiết kế dữ liệu và giao diện}
-[Mô tả cách tổ chức dữ liệu, xử lý tệp và giao diện (nếu có).]
 \subsubsection{Định dạng tệp bản đồ (.txt) và tệp đơn hàng (.csv)}
+\begin{itemize}
+    \item \textbf{Tệp bản đồ (\texttt{.txt})}: Gồm các dòng chú thích bắt đầu bằng \texttt{\#}, dòng \texttt{DIRECTED 0|1} xác định đồ thị vô hướng/có hướng, các dòng \texttt{V <id> <tên\_địa\_điểm>} khai báo đỉnh và \texttt{E <u> <v> <trọng\_số> <tên\_đường>} khai báo cạnh.
+    \item \textbf{Tệp đơn hàng (\texttt{.csv})}: Dòng tiêu đề gồm 9 cột: \texttt{order\_id}, \texttt{created\_time}, \texttt{priority\_level}, \texttt{delivery\_deadline}, \texttt{weight}, \texttt{volume}, \texttt{destination}, và hai cột tùy chọn \texttt{pickup\_location}, \texttt{value}. Cột địa điểm hỗ trợ nhập ID đỉnh hoặc tên địa điểm để tra cứu trong \texttt{Graph}.
+\end{itemize}
+
 \subsubsection{Giao diện dòng lệnh (CLI) và đầu ra văn bản}
+Sản phẩm chạy hoàn toàn trên terminal thông qua lệnh \texttt{python main.py <orders.csv>} kèm các tùy chọn \texttt{--map}, \texttt{--shippers}, \texttt{--capacity}, \texttt{--batch}, \texttt{--warehouse} và \texttt{--report}. Chương trình in ra màn hình thông tin từng chuyến (mã shipper, số đơn, khối lượng, giá trị, phương pháp TSP, quãng đường, chuỗi điểm dừng), bảng tổng kết số đơn theo từng trạng thái, lịch sử chi tiết dạng dòng thời gian của đơn đầu tiên, và tùy chọn ghi bảng tổng hợp ra tệp CSV qua tham số \texttt{--report}.
 
 \section{Kết quả thử nghiệm}
 \subsection{Thiết lập thử nghiệm}
-[Mô tả môi trường, dữ liệu đầu vào và tiêu chí đánh giá.]
+\hspace*{\parindent}Toàn bộ kiểm thử được thực hiện bằng Python thông qua tập lệnh \texttt{test.py} và các bộ dữ liệu kiểm thử tự tạo trong thư mục \texttt{testcases/}:
+\begin{itemize}
+    \item \textbf{Kiểm thử đúng đắn (\texttt{python test.py --no-bench})}: Chạy hàm \texttt{run\_tests()} của cả 7 mô-đun độc lập và bài kiểm thử tích hợp \texttt{test\_integration()} (nạp 120 đơn từ CSV kèm dòng lỗi và tên địa điểm, chạy quy trình đầu--cuối và kiểm tra các trường hợp quá tải/điểm không tồn tại).
+    \item \textbf{Thử nghiệm hiệu năng (\texttt{python test.py --quick --no-plot})}: Đánh giá thời gian chạy trên bản đồ lưới từ $20 \times 20$ đến $45 \times 45$, hàng đợi tới $50.000$ đơn, tối đa $50$ shipper, TSP tới $100$ điểm, Knapsack tới $100$ đơn và bảng băm tới $30.000$ khóa ngẫu nhiên. Ngoài ra, mô-đun \texttt{order\_queue.py} còn được chạy thử với 3 tệp dữ liệu \texttt{test\_orders\_10.csv}, \texttt{test\_orders\_100.csv} và \texttt{test\_orders\_1000.csv}.
+\end{itemize}
 
 \subsection{Kết quả và đánh giá}
-[Trình bày kết quả thử nghiệm, đối chiếu với mục tiêu và nêu hạn chế.]
 \subsubsection{Kiểm thử đúng đắn các mô-đun và tích hợp toàn hệ thống}
+Khi chạy \texttt{python test.py --no-bench}, cả 7 mô-đun (\texttt{graph}, \texttt{shortest\_path}, \texttt{order\_queue}, \texttt{shipper\_assign}, \texttt{route\_planner}, \texttt{truck\_loading}, \texttt{order\_tracking}) và kiểm thử tích hợp toàn hệ thống đều cho kết quả \textbf{ĐẠT}; các dòng CSV lỗi được bỏ qua đúng thiết kế và các đơn quá tải hoặc sai đỉnh đích được phân loại về trạng thái \texttt{FAILED}.
+
 \subsubsection{Đánh giá hiệu năng thuật toán tìm đường (Dijkstra Min-Heap vs Tuyến tính)}
+\begin{table}[H]
+    \centering
+    \caption{Thời gian chạy 1 lần tìm đường ngắn nhất từ đỉnh 0 (giây)}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|r|r|r|r|}
+        \hline
+        \textbf{Số đỉnh ($|V|$)} & \textbf{Số cạnh ($|E|$)} & \textbf{Min-Heap (s)} & \textbf{Duyệt tuyến tính (s)} \\
+        \hline
+        400 & 1168 & 0,0007 & 0,0036 \\
+        \hline
+        1024 & 3125 & 0,0018 & 0,0248 \\
+        \hline
+        2025 & 6296 & 0,0037 & 0,0904 \\
+        \hline
+    \end{tabular}
+\end{table}
+Khi kích thước bản đồ tăng từ $400$ lên $2025$ đỉnh, phương pháp duyệt tuyến tính $O(|V|^2)$ tăng thời gian gấp khoảng $25$ lần (lên $0{,}0904$ giây), trong khi \texttt{dijkstra} dùng \texttt{CustomMinHeap} chỉ mất $0{,}0037$ giây (nhanh hơn khoảng $24$ lần ở mốc $2025$ đỉnh).
+
 \subsubsection{Đánh giá hiệu năng hàng đợi đơn hàng (Heap và FIFO liên kết)}
+\begin{table}[H]
+    \centering
+    \caption{Thời gian thêm và rút toàn bộ $n$ đơn hàng (giây)}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|r|r|r||r|r|r|}
+        \hline
+        \multicolumn{3}{|c||}{\textbf{Hàng đợi ưu tiên}} & \multicolumn{3}{c|}{\textbf{Hàng đợi FIFO}} \\
+        \hline
+        \textbf{$n$} & \textbf{Heap (s)} & \textbf{Duyệt mảng (s)} & \textbf{$n$} & \textbf{Liên kết (s)} & \textbf{\texttt{list.pop(0)} (s)} \\
+        \hline
+        1000 & 0,0023 & 0,0355 & 10000 & 0,0030 & 0,1365 \\
+        \hline
+        2000 & 0,0046 & 0,1444 & 50000 & 0,0141 & 1,4205 \\
+        \hline
+        5000 & 0,0155 & 0,8625 & -- & -- & -- \\
+        \hline
+        20000 & 0,0896 & quá chậm & -- & -- & -- \\
+        \hline
+    \end{tabular}
+\end{table}
+Binary Heap xử lý $20.000$ đơn trong $0{,}0896$ giây (trong khi quét mảng trở nên quá chậm sau mốc $5.000$ đơn). Với hàng đợi FIFO $50.000$ đơn, danh sách liên kết mất $0{,}0141$ giây, nhanh hơn khoảng $100$ lần so với \texttt{list.pop(0)} ($1{,}4205$ giây). Khi chạy thử với 3 tệp CSV trong \texttt{testcases/}, thời gian đọc và điều phối qua \texttt{OrderDispatcher} đạt $6{,}79$ ms (10 đơn), $0{,}37$ ms (100 đơn) và $2{,}62$ ms (1000 đơn).
+
 \subsubsection{Đánh giá hiệu năng phân công shipper (Dijkstra 1 lần vs K lần)}
+Trên bản đồ lưới $32 \times 32$, kết quả tìm kiếm giữa hai phương án trùng khớp $100\%$ (\texttt{khớp = True}) với thời gian đo qua 4 truy vấn như sau:
+\begin{itemize}
+    \item Với $K = 5$ shipper: chạy 1 lần ngược mất $0{,}000038$ s so với $0{,}020962$ s của $K$ lần xuôi (nhanh hơn $545{,}9$ lần).
+    \item Với $K = 20$ shipper: $0{,}000143$ s so với $0{,}086647$ s (nhanh hơn $605{,}1$ lần).
+    \item Với $K = 50$ shipper: $0{,}000053$ s so với $0{,}212415$ s (nhanh hơn $4007{,}8$ lần).
+\end{itemize}
+Chi phí của phương án Dijkstra dừng sớm từ điểm lấy hàng gần như không tăng theo $K$.
+
 \subsubsection{Đánh giá bài toán lộ trình nhiều điểm (TSP DP vs Tham lam)}
+\begin{table}[H]
+    \centering
+    \caption{So sánh Held-Karp DP và Nearest Neighbor trên lưới $32 \times 32$}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \textbf{Số điểm $N$} & \textbf{DP (s)} & \textbf{Tham lam (s)} & \textbf{Sai lệch TB (\%)} & \textbf{Sai lệch tối đa (\%)} \\
+        \hline
+        4 & 0,00003 & 0,000004 & 3,64 & 11,17 \\
+        \hline
+        6 & 0,00017 & 0,000005 & 4,34 & 12,28 \\
+        \hline
+        8 & 0,00107 & 0,000007 & 5,38 & 8,23 \\
+        \hline
+        10 & 0,00760 & 0,000009 & 9,80 & 14,28 \\
+        \hline
+    \end{tabular}
+\end{table}
+Trong khoảng $N \le 10$, Held-Karp chạy dưới $8$ ms và cho nghiệm tối ưu tuyệt đối, còn Nearest Neighbor có độ lệch trung bình từ $3{,}64\%$ đến $9{,}80\%$ (tối đa $14{,}28\%$). Khi mở rộng lên $N = 50$ và $N = 100$ điểm, thuật toán tham lam vẫn hoàn thành trong $0{,}00016$ s (chi phí $280{,}9$) và $0{,}00044$ s (chi phí $449{,}6$). Điều này chứng tỏ ngưỡng chuyển \texttt{exact\_limit = 12} trong \texttt{route\_planner.py} là phù hợp.
+
 \subsubsection{Đánh giá bài toán cái túi 0/1 (Knapsack DP vs Tham lam vs Vét cạn)}
+\begin{table}[H]
+    \centering
+    \caption{So sánh các phương pháp giải bài toán Cái túi 0/1 (tải trọng 500 kg)}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \textbf{$N$ đơn} & \textbf{DP (s)} & \textbf{Giá trị DP} & \textbf{Giá trị Tham lam} & \textbf{Vét cạn (s)} \\
+        \hline
+        10 & 0,0040 & 610 & 610 & 0,0002 \\
+        \hline
+        20 & 0,0068 & 913 & 913 & 0,2288 \\
+        \hline
+        30 & 0,0148 & 1825 & 1825 & -- \\
+        \hline
+        100 & 0,0467 & 2538 & 2516 & -- \\
+        \hline
+    \end{tabular}
+\end{table}
+Ở $N = 20$, vét cạn mất $0{,}2288$ s (gấp hơn $33$ lần DP); ở $N = 100$, tham lam cho giá trị $2516$ kém hơn nghiệm tối ưu $2538$ của DP. Trong bài thử mô phỏng $30$ đơn trên xe $500$ kg, \texttt{knapsack\_01} chọn được $22$ đơn với tổng giá trị $320$ và tổng khối lượng $499{,}5$ kg (sát giới hạn $500$ kg mà không vượt tải).
+
 \subsubsection{Đánh giá bảng băm tra cứu đơn hàng và tỷ lệ va chạm}
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đo bảng băm \texttt{CustomHashTable} (200 lần tra cứu ngẫu nhiên)}
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabular}{|r|r|r|r|r|r|}
+        \hline
+        \textbf{$N$ đơn} & \textbf{Bảng băm (s)} & \textbf{Tuyến tính (s)} & \textbf{Hệ số tải $\alpha$} & \textbf{Chuỗi tối đa} & \textbf{Va chạm} \\
+        \hline
+        1000 & 0,00036 & 0,0042 & 0,488 & 4 & 200 \\
+        \hline
+        10000 & 0,00029 & 0,0295 & 0,610 & 5 & 2416 \\
+        \hline
+        30000 & 0,00035 & 0,0759 & 0,458 & 6 & 5468 \\
+        \hline
+    \end{tabular}
+\end{table}
+Khi $N$ tăng từ $1.000$ lên $30.000$, thời gian tra cứu của \texttt{CustomHashTable} giữ ổn định quanh mức $0{,}00029$--$0{,}00036$ s (nhanh hơn tìm kiếm tuyến tính trên $200$ lần ở mốc $30.000$ đơn), hệ số tải $\alpha$ duy trì dưới ngưỡng $0{,}75$ nhờ cơ chế tái băm tự động và độ dài chuỗi dài nhất chỉ là $6$ phần tử.
 
 \chapter{Kết luận}
 \section{Kết quả đạt được}
-[Tóm tắt nội dung đã thực hiện và các kết quả chính.]
+\hspace*{\parindent}Qua quá trình thực hiện đề tài, nhóm đã hoàn thành việc nghiên cứu và xây dựng chương trình mô phỏng hệ thống điều phối giao hàng nội thành bằng Python chạy trên giao diện dòng lệnh (terminal):
+\begin{itemize}
+    \item Tự thiết kế và cài đặt đầy đủ 7 cấu trúc dữ liệu và giải thuật nền tảng theo yêu cầu học phần: đồ thị danh sách kề, Min-Heap và thuật toán Dijkstra, hàng đợi FIFO liên kết và Max-Heap ưu tiên, thuật toán phân công shipper dừng sớm trên đồ thị đảo chiều, bài toán TSP (Held-Karp DP và láng giềng gần nhất), bài toán Cái túi 0/1 kết hợp Ngăn xếp LIFO, cùng bảng băm nối kết và danh sách liên kết lịch sử trạng thái.
+    \item Tích hợp các mô-đun vào luồng xử lý thống nhất trong \texttt{main.py}, hỗ trợ đọc bản đồ \texttt{.txt}, đọc đơn hàng \texttt{.csv}, xử lý các trường hợp ngoại lệ và xuất báo cáo văn bản/CSV.
+    \item Kiểm chứng tính đúng đắn toàn hệ thống và đo đạc thực nghiệm bằng \texttt{test.py}, cho thấy sự chênh lệch hiệu năng rõ rệt giữa các cấu trúc tối ưu (Min-Heap, Danh sách liên kết, Bảng băm, Dijkstra dừng sớm) so với các cách tiếp cận duyệt tuyến tính.
+\end{itemize}
+\textbf{Hạn chế hiện tại}: Chương trình mới dừng ở mức mô phỏng trên dữ liệu tĩnh (tệp văn bản, CSV và bản đồ lưới), vận tốc di chuyển quy đổi theo hằng số cố định ($2{,}0$ phút/km), chưa có giao diện trực quan và chưa xử lý các ràng buộc phức tạp như khung giờ giao linh hoạt của nhiều chuyến xe chạy song song.
 
 \section{Hướng phát triển}
-[Nêu các đề xuất hoặc hướng phát triển tiếp theo.]
+\hspace*{\parindent}Để nâng cao tính ứng dụng và khả năng mở rộng cho bài toán trong tương lai, đề tài có thể phát triển theo các hướng sau:
+\begin{itemize}
+    \item Bổ sung cơ chế cập nhật trọng số động theo khung giờ hoặc tình trạng giao thông để phản ánh sát hơn bài toán định tuyến thực tế (hàm \texttt{update\_edge\_weight} đã được chuẩn bị sẵn trong \texttt{graph.py}).
+    \item Áp dụng thêm các thuật toán gần đúng tốt hơn cho bài toán TSP quy mô lớn (như 2-opt hoặc các giải thuật tìm kiếm cục bộ) nhằm giảm sai lệch so với nghiệm tối ưu khi số điểm dừng vượt quá ngưỡng quy hoạch động.
+    \item Xây dựng mô phỏng đa shipper chạy đồng thời theo dòng thời gian thực và bổ sung giao diện trực quan hóa bản đồ, lộ trình bằng thư viện đồ họa hoặc ứng dụng web ở giai đoạn tiếp theo.
+\end{itemize}
 
 \chapter{Phân công và đánh giá công việc}
 
@@ -295,7 +541,7 @@ tìm đường, quản lý đơn hàng và hỗ trợ tổ chức hoạt động
     \centering
     \caption{Bảng phân công và đánh giá công việc của nhóm}
     \renewcommand{\arraystretch}{1.4}
-    \begin{tabular}{|c|p{4.2cm}|p{4.8cm}|p{2.6cm}|p{2.2cm}|}
+    \begin{tabular}{|c|p{3.8cm}|p{4.3cm}|p{2.3cm}|p{2.0cm}|}
         \hline
         \textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ} & \textbf{Đánh giá} & \textbf{Chữ ký} \\
         \hline

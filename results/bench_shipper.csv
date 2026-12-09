@@ -1,0 +1,4 @@
+K,one_dijkstra_s,k_dijkstra_s,same_result
+5,0.000038,0.020962,True
+20,0.000143,0.086647,True
+50,0.000053,0.212415,True
