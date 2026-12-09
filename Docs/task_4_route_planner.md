@@ -1,107 +1,85 @@
-# NHIỆM VỤ 04: LẬP LỘ TRÌNH GIAO NHIỀU ĐIỂM TRONG MỘT CHUYẾN (MULTI-STOP ROUTE PLANNER)
+# NHIỆM VỤ 04: LẬP LỘ TRÌNH GIAO NHIỀU ĐIỂM - TSP (`route_planner.py`)
 
 ---
 
-## 1. TỔNG QUAN NHIỆM VỤ (OVERVIEW)
-- **Mục tiêu**: Khi một shipper nhận đồng thời $N$ đơn hàng khác nhau trong cùng một ca làm việc, hệ thống cần tìm thứ tự ghé thăm các điểm giao hàng sao cho tổng quãng đường hoặc tổng thời gian di chuyển từ kho (hoặc điểm xuất phát) qua tất cả các điểm rồi kết thúc là nhỏ nhất.
-- **Bản chất toán học**: Đây là bài toán Người du lịch (**Traveling Salesperson Problem - TSP**) nổi tiếng, thuộc lớp bài toán NP-khó (NP-hard).
-- **Yêu cầu cốt lõi**:
-  - Tự cài đặt hai phương pháp tiếp cận:
-    1. **Phương pháp chính xác**: Quy hoạch động có trạng thái bitmask (Held-Karp) hoặc Nhánh cận / Quay lui (Branch and Bound / Backtracking) khi số điểm $N$ nhỏ ($N \le 15$).
-    2. **Phương pháp xấp xỉ (Heuristic)**: Thuật toán Tham lam láng giềng gần nhất (Nearest Neighbor) khi số điểm $N$ lớn ($N > 15$).
-  - Tự tính ma trận khoảng cách giữa các điểm giao bằng cách gọi hàm `dijkstra` từ module `shortest_path.py`.
+## 1. VỊ TRÍ TRONG BÁO CÁO & PHẠM VI TRIỂN KHAI
+- **Vị trí trong `BC_Nhom_2.tex`**:
+  - **Mục 2.1 (Xây dựng thuật toán)**: Mô hình hóa bài toán giao nhiều điểm thành TSP trên ma trận khoảng cách đường đi thực tế; so sánh Quy hoạch động Held-Karp (chính xác) và Tham lam láng giềng gần nhất (xấp xỉ).
+  - **Mục 2.2 (Thiết kế chương trình)**: Chiến lược tự động chuyển thuật toán (`exact_limit = 12`), cài đặt `build_cost_matrix`, `tsp_dynamic_programming`, `tsp_nearest_neighbor`, `RoutePlan` và nối chặng chi tiết.
+  - **Mục 2.3 (Kết quả thử nghiệm)**: Thực nghiệm `bench_tsp` đo thời gian chạy và phần trăm sai số (gap %) giữa Tham lam và Quy hoạch động.
+- **Trạng thái**: **Đã triển khai hoàn chỉnh** (chạy trong `main.py` với mặc định `batch_size = 10` nằm trong ngưỡng tối ưu chính xác $N \le 12$).
 
 ---
 
-## 2. VAI TRÒ TRONG DỰ ÁN VÀ BÁO CÁO CHUNG
-- **Đỉnh cao tối ưu hóa chi phí vận hành**: Trong thực tế, chi phí logistics tiết kiệm được nhiều nhất ở khâu gom đơn và tối ưu đường đi giao chặng cuối (Last-mile delivery). Đi sai thứ tự có thể làm quãng đường tăng gấp đôi.
-- **Hoàn thiện chu trình điều phối**: Nhận danh sách đơn từ Hàng đợi (`order_queue.py`), xác định thứ tự giao tối ưu, từ đó cung cấp thứ tự này cho module Xếp dỡ thùng xe (`truck_loading.py`) theo nguyên tắc LIFO.
-- **Trong báo cáo LaTeX**:
-  - Chương 3 - Phần "Bài toán tối ưu hóa tổ hợp (Combinatorial Optimization)".
-  - Trình bày công thức quy hoạch động Held-Karp, chứng minh độ phức tạp tính toán và so sánh nghiệm giữa thuật toán chính xác và tham lam.
+## 2. PHÂN TÍCH BÀI TOÁN & LỰA CHỌN THUẬT TOÁN
+
+### 2.1. Yêu cầu bài toán
+- **Đầu vào**: Đồ thị bản đồ `graph`, đỉnh kho `warehouse`, danh sách các đỉnh khách hàng `customer_stops` của một chuyến xe, và tùy chọn quay về kho (`return_to_warehouse=True`).
+- **Đầu ra**: Thứ tự ghé thăm các điểm giao `stop_order` tối ưu chi phí, chuỗi đỉnh chi tiết `full_path` trên bản đồ và tổng quãng đường `total_cost`.
+
+### 2.2. Chiến lược kết hợp (Hybrid): Held-Karp DP ($N \le 12$) + Nearest Neighbor ($N > 12$)
+| Phương pháp | Thời gian | Bộ nhớ | Tính tối ưu | Vai trò trong dự án |
+| :--- | :--- | :--- | :--- | :--- |
+| **Held-Karp Bitmask DP (`tsp_dynamic_programming`)** | $O(N^2 \cdot 2^N)$ | $O(N \cdot 2^N)$ | Tối ưu tuyệt đối | Dùng mặc định khi số điểm giao khác nhau $N \le 12$ (giới hạn an toàn tối đa trong code là $N \le 20$). |
+| **Láng giềng gần nhất (`tsp_nearest_neighbor`)** | $O(N^2)$ | $O(N)$ | Gần đúng (xấp xỉ) | Dùng khi $N > 12$ để tránh bùng nổ hàm mũ; chạy tức thời kể cả với $N = 100$–$200$. |
+| Vét cạn hoán vị (`brute_force_tsp`) | $O(N!)$ | $O(N)$ | Tối ưu tuyệt đối | Cài đặt thêm cho $N \le 9$ để **kiểm chứng** tính đúng đắn của Held-Karp trong unit test. |
 
 ---
 
-## 3. CẤU TRÚC THƯ MỤC VÀ LIÊN KẾT FILE
+## 3. THUẬT TOÁN ĐỀ XUẤT & ĐỘ PHỨC TẠP
+
+### 3.1. Bước 1: Dựng ma trận khoảng cách (`build_cost_matrix`)
+- Loại trùng các điểm giao giống nhau hoặc trùng kho, tạo mảng `points = [warehouse, p_1, ..., p_N]`.
+- Chạy `dijkstra(graph, points[i])` cho từng điểm $i \in [0..N]$ để thu được ma trận `matrix[i][j]` là khoảng cách ngắn nhất thực tế trên đường phố (và lưu lại mảng `prevs[i]` để khôi phục các nút giao trung gian).
+- **Độ phức tạp**: $(N + 1) \times O((|V| + |E|) \log |V|)$.
+
+### 3.2. Bước 2A: Quy hoạch động Held-Karp (`tsp_dynamic_programming`)
+- Gọi `others` là $m$ điểm khách hàng (bỏ điểm xuất phát `start_index`).
+- Dùng bitmask `mask` ($m$ bit) biểu diễn tập các điểm đã thăm, `dp[mask][j]` là chi phí nhỏ nhất để đi từ kho qua tập `mask` và dừng tại khách `others[j]`:
+  - Khởi tạo: `dp[1 << j][j] = cost_matrix[start_index][others[j]]`.
+  - Chuyển trạng thái: với mỗi trạng thái `mask` hợp lệ đang kết thúc ở `j`, thử đi tiếp sang điểm `k` chưa có trong `mask` (`nm = mask | (1 << k)`), cập nhật nếu `dp[mask][j] + cost[others[j]][others[k]] < dp[nm][k]` và lưu `par[nm][k] = j`.
+  - Đáp án: lấy `min_j (dp[full][j] + cost[others[j]][start_index])` (nếu khép kín), rồi truy vết ngược qua `par` và `mask ^= (1 << j)`.
+- **Độ phức tạp**: Thời gian $O(m^2 \cdot 2^m)$, không gian $O(m \cdot 2^m)$.
+
+### 3.3. Bước 2B: Tham lam Láng giềng gần nhất (`tsp_nearest_neighbor`)
+- Bắt đầu tại `start_index`, đánh dấu `visited[start_index] = True`.
+- Lặp $n - 1$ bước: từ điểm hiện tại `cur`, tìm điểm `best` chưa thăm có `cost_matrix[cur][best]` nhỏ nhất, cập nhật `cur = best` và cộng chi phí. Cuối cùng cộng đường về `start_index` nếu `return_to_start=True`.
+- **Độ phức tạp**: Thời gian $O(n^2)$, không gian $O(n)$.
+
+---
+
+## 4. THIẾT KẾ CHƯƠNG TRÌNH & GIẢI THÍCH MÃ NGUỒN (`route_planner.py`)
+
+### 4.1. Cấu trúc thư mục liên quan
 ```text
 project-root/
 │
 ├── route_planner.py         # File mã nguồn chính của nhiệm vụ này
 ├── graph.py                 # Truy cập cấu trúc đồ thị
-├── shortest_path.py         # Tính ma trận khoảng cách giữa các điểm
+├── shortest_path.py         # Tính ma trận khoảng cách & truy vết chặng
 ├── Docs/
 │   ├── task_4_route_planner.md
 │   └── testing/
 │       └── 05_route_planner.md
-└── test.py                  # File chạy test kiểm thử
+└── test.py                  # File chạy test kiểm thử & benchmark
 ```
 
----
-
-## 4. CÔNG NGHỆ, PHƯƠNG PHÁP & SO SÁNH ĐÁNH GIÁ
-
-### 4.1. Các phương pháp được lựa chọn
-1. **Thuật toán Tham lam láng giềng gần nhất (Nearest Neighbor - Greedy)**:
-   - Từ điểm hiện tại, luôn chọn đi tới điểm chưa ghé thăm gần nhất.
-   - Độ phức tạp: $O(N^2)$.
-   - Ưu điểm: Cực nhanh, tính toán tức thời cho cả $N = 100$ hoặc $1.000$ điểm.
-2. **Quy hoạch động trạng thái Bitmask (Held-Karp Dynamic Programming)**:
-   - Dùng khi $N \le 15$ để tìm được nghiệm tối ưu toàn cục tuyệt đối.
-   - Trạng thái $dp(mask, u)$: chi phí nhỏ nhất để thăm tập đỉnh biểu diễn bởi bitmask `mask` và kết thúc tại đỉnh $u$.
-   - Độ phức tạp: $O(N^2 \cdot 2^N)$.
-
-### 4.2. So sánh với các phương pháp khác & Lý do không chọn
-| Phương pháp | Độ phức tạp thời gian | Tính tối ưu | Lý do không chọn làm phương pháp duy nhất |
-| :--- | :--- | :--- | :--- |
-| **Vét cạn / Hoán vị toàn bộ ($N!$)** | $O(N!)$ | Tối ưu tuyệt đối | Bùng nổ tổ hợp quá nhanh ($10! \approx 3.6 \times 10^6$, nhưng $15! \approx 1.3 \times 10^{12}$ phép tính $\implies$ treo máy). |
-| **Chỉ dùng Quy hoạch động (Held-Karp)** | $O(N^2 \cdot 2^N)$ | Tối ưu tuyệt đối | Chỉ chạy được với $N \le 18$. Nếu một shipper gom 30 bưu kiện trong một ngày thì Held-Karp tràn bộ nhớ và chạy mất hàng giờ. |
-| **Chỉ dùng Tham lam (Nearest Neighbor)** | $O(N^2)$ | Gần đúng (xấp xỉ) | Có thể rơi vào bẫy cục bộ (Local Optima), chặng cuối cùng có thể phải đi một quãng đường cực xa trở về kho. Cần thuật toán chính xác để đối chiếu chất lượng. |
-| **Giải thuật Di truyền (Genetic Algorithm) / Ant Colony** | Heuristic ngẫu nhiên | Khá tốt | Cấu trúc phức tạp, khó kiểm soát thời gian hội tụ và vi phạm tính chất tự cài đặt cấu trúc dữ liệu cơ bản theo yêu cầu đề cương môn học. |
-
-$\implies$ **Quyết định thiết kế**: Kết hợp chiến lược Hybrid — Hệ thống tự động kiểm tra: nếu $N \le 12$ gọi Quy hoạch động/Nhánh cận; nếu $N > 12$ tự động chuyển sang Tham lam Láng giềng gần nhất.
+### 4.2. Giải thích chi tiết các lớp và hàm đã cài đặt
+- **`build_cost_matrix(graph, delivery_points, keep_paths=False)`**: Khi `keep_paths=True`, trả thêm `prevs` giúp `plan_multi_stop_route` ghép nối chuỗi đỉnh chi tiết giữa hai điểm dừng liên tiếp mà không phải chạy lại Dijkstra.
+- **`tsp_dynamic_programming(cost_matrix, start_index=0, return_to_start=True)`**:
+  - Điểm tối ưu trong cài đặt: thay vì dùng mảng 2 chiều lồng nhau tốn cấp phát, bảng `dp` và bảng truy vết `par` được trải phẳng thành mảng 1 chiều kích thước `(full + 1) * m`, truy cập phần tử `(mask, j)` tại chỉ số `mask * m + j`.
+  - Kiểm tra an toàn: chặn `m > 20` để tránh tràn RAM.
+- **`tsp_nearest_neighbor`**: Trả về `([], INF)` ngay nếu phát hiện điểm không thể tới được (`best == -1` hoặc đường về `INF`).
+- **Lớp `RoutePlan` & hàm `plan_multi_stop_route`**:
+  - Gộp các điểm giao trùng nhau để không phải dừng lặp lại và giảm kích thước TSP.
+  - Nếu `method == "auto"` (mặc định), tự động chọn DP khi `n_customers <= exact_limit` (mặc định `12`), ngược lại chọn Nearest Neighbor.
+  - Dùng `reconstruct_path(prevs[u], points[u], points[v])` cho từng cặp điểm liên tiếp trong `route` (bỏ đỉnh đầu chặng sau để không trùng đỉnh chuyển tiếp) tạo ra `full_path` hoàn chỉnh từ kho qua các khách hàng.
 
 ---
 
-## 5. CÁC THUẬT TOÁN & BƯỚC THỰC HIỆN CỤ THỂ
-1. **Xây dựng ma trận khoảng cách đầy đủ (Distance Matrix Generation)**:
-   - Với $N$ điểm giao hàng $\{p_1, p_2, ..., p_N\}$ và kho $S$, chạy Dijkstra $N+1$ lần để tạo ma trận kích thước $(N+1) \times (N+1)$ trong thời gian $(N+1) \times O((|V| + |E|) \log |V|)$.
-2. **Thuật toán Nearest Neighbor**:
-   - Mảng đánh dấu `visited = [False] * (N+1)`.
-   - Vòng lặp $N$ bước chọn `argmin(dist[curr][next])`.
-3. **Thuật toán Quy hoạch động Held-Karp / Nhánh cận**:
-   - Lưu trữ bảng nhớ và truy vết lại hành trình tối ưu.
-
----
-
-## 6. CHI TIẾT THIẾT KẾ FILE VÀ CÁC HÀM TRONG `route_planner.py`
-
-### 6.1. Các hàm xử lý ma trận chi phí
-- `build_cost_matrix(graph, delivery_points)`:
-  - Gọi `dijkstra` từ `shortest_path.py` cho từng điểm trong danh sách.
-  - Trả về ma trận 2 chiều `matrix[i][j]` là khoảng cách thực tế giữa điểm $i$ và điểm $j$.
-
-### 6.2. Các hàm giải bài toán TSP
-- `tsp_nearest_neighbor(cost_matrix, start_index=0)`:
-  - Tìm đường đi xấp xỉ bằng thuật toán tham lam.
-  - Trả về: `(best_route, total_cost)`.
-  - Độ phức tạp: $O(N^2)$.
-- `tsp_dynamic_programming(cost_matrix, start_index=0)`:
-  - Giải chính xác bằng Held-Karp (Bitmask DP).
-  - Trả về: `(optimal_route, min_cost)`.
-  - Độ phức tạp: $O(N^2 \cdot 2^N)$.
-- `plan_multi_stop_route(graph, warehouse, customer_stops)`:
-  - Hàm wrapper thông minh: tự động phân nhánh chọn phương pháp tối ưu dựa vào số lượng điểm `len(customer_stops)`.
-  - Nối chi tiết từng chặng đường con giữa các điểm thành chuỗi đường đi hoàn chỉnh trên bản đồ giao thông.
-
----
-
-## 7. KẾT QUẢ ĐẦU RA CẦN ĐẠT (DELIVERABLES)
-1. **Mã nguồn `route_planner.py`**:
-   - Cài đặt đầy đủ cả 2 thuật toán Tham lam và DP.
-   - Cơ chế tự động lựa chọn thuật toán phù hợp.
-2. **Thực nghiệm so sánh**:
-   - So sánh độ lệch (Error Gap) giữa nghiệm tham lam và nghiệm tối ưu của DP trên tập điểm $N = 4$ đến $N = 12$.
-   - Đo thời gian chạy khi $N$ tăng dần.
-3. **Báo cáo LaTeX**:
-   - Trình bày bảng so sánh hiệu quả giữa quy hoạch động và tham lam.
-   - Minh họa đường đi của một lộ trình giao hàng mẫu qua bản đồ.
+## 5. KIỂM THỬ THỰC TẾ & ĐÁNH GIÁ CHO BÁO CÁO
+- **Kiểm thử đúng đắn (`route_planner.run_tests()`)**:
+  - Đối chiếu kết quả của `tsp_dynamic_programming` với `brute_force_tsp` (đệ quy vét cạn $O(N!)$) cho $N = 6$ điểm cả lộ trình khép kín và hở.
+  - Kiểm tra tính hợp lệ của `plan_multi_stop_route` trên bản đồ lưới (gộp điểm trùng, chuyển tự động giữa DP và Greedy, kiểm tra tổng độ dài `full_path` khớp với `total_cost`, và xử lý điểm cô lập trả về `INF`).
+- **Kết quả thực tế đã xác nhận** (`python test.py --no-bench`): `route_planner: ĐẠT`.
+- **Benchmark trong `test.py` (`bench_tsp`)**: Đo thời gian chạy trung bình của DP vs Tham lam và tính độ lệch `gap_avg_percent`, `gap_max_percent` với $N = 4..12$, đồng thời chạy mở rộng Tham lam tới $N = 50, 100, 200$; xuất ra `results/bench_tsp.csv` và `results/bench_tsp.png`. Nhóm chạy `python test.py` để lấy số liệu thực tế đưa vào Mục 2.3 của báo cáo.

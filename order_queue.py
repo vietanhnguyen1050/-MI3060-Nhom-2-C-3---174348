@@ -64,6 +64,8 @@ class StandardOrderQueue:
             self.tail.next = node
             self.tail = node
         self.size += 1
+        # Phân tích độ phức tạp: tạo node O(1), cập nhật con trỏ head/tail và size đều là O(1).
+        # Kết luận: Time O(1), Space O(1) cho mỗi lần thêm.
 
     def dequeue(self):
         if self.is_empty():
@@ -74,11 +76,15 @@ class StandardOrderQueue:
             self.tail = None
         self.size -= 1
         return node.data
+        # Phân tích độ phức tạp: kiểm tra rỗng O(1), dịch con trỏ head và giảm size O(1).
+        # Kết luận: Time O(1), Space O(1).
 
     def peek(self):  # Xem chứ không lấy ra
         if self.is_empty():
             raise IndexError("StandardOrderQueue rỗng")
         return self.head.data
+        # Phân tích độ phức tạp: truy cập trực tiếp head.data là O(1).
+        # Kết luận: Time O(1), Space O(1).
 
     def is_empty(self):
         return self.size == 0
@@ -110,6 +116,8 @@ class PriorityOrderQueue:
                 i = parent
             else:
                 break
+        # Phân tích độ phức tạp: mỗi bước nhảy lên cha chia đôi chỉ số (i // 2), tối đa h = floor(log2(n)) bước; mỗi bước _compare O(1).
+        # Kết luận: Time O(log n), Space O(1).
 
     def _sift_down(self, i):
         heap = self.heap
@@ -126,11 +134,17 @@ class PriorityOrderQueue:
                 break
             heap[i], heap[best] = heap[best], heap[i]
             i = best
+        # Phân tích độ phức tạp: mỗi bước đi xuống con trái/phải, tối đa bằng chiều cao cây heap h = floor(log2(n)); mỗi bước so sánh và hoán đổi O(1).
+        # Kết luận: Time O(log n), Space O(1).
 
     def push(self, order):
         self.heap.append(order)
         self.size += 1
+        # Phân tích độ phức tạp: tạo node O(1), cập nhật con trỏ head/tail và size đều là O(1).
+        # Kết luận: Time O(1), Space O(1) cho mỗi lần thêm.
         self._sift_up(self.size - 1)
+        # Phân tích độ phức tạp: append cuối mảng O(1) trung bình, gọi _sift_up mất O(log n).
+        # Kết luận: Time O(log n), Space O(1) phụ trợ.
 
     def pop(self):
         if self.is_empty():
@@ -143,6 +157,8 @@ class PriorityOrderQueue:
             heap[0] = last
             self._sift_down(0)
         return top
+        # Phân tích độ phức tạp: lấy phần tử đầu và pop cuối mảng O(1), gọi _sift_down(0) mất O(log n).
+        # Kết luận: Time O(log n), Space O(1).
 
     def peek(self):
         if self.is_empty():
@@ -168,6 +184,8 @@ class OrderDispatcher:
             self.express_queue.push(order)
         else:
             self.standard_queue.enqueue(order)
+        # Phân tích độ phức tạp: nhánh ưu tiên gọi push O(log n_pri), nhánh tiêu chuẩn gọi enqueue O(1).
+        # Kết luận: Time O(log n_pri) (hoặc O(1) với đơn tiêu chuẩn), Space O(1).
 
     def get_next_order(self):
         if not self.express_queue.is_empty():
@@ -175,6 +193,8 @@ class OrderDispatcher:
         if not self.standard_queue.is_empty():
             return self.standard_queue.dequeue()
         raise IndexError("Không còn đơn chờ xử lý")
+        # Phân tích độ phức tạp: rút từ express_queue mất O(log n_pri), hoặc từ standard_queue mất O(1).
+        # Kết luận: Time O(log n_pri) (hoặc O(1) khi chỉ còn đơn tiêu chuẩn), Space O(1).
 
     def peek_next_order(self):
         if not self.express_queue.is_empty():
@@ -182,6 +202,8 @@ class OrderDispatcher:
         if not self.standard_queue.is_empty():
             return self.standard_queue.peek()
         raise IndexError("Không còn đơn chờ xử lý")
+        # Phân tích độ phức tạp: rút từ express_queue mất O(log n_pri), hoặc từ standard_queue mất O(1).
+        # Kết luận: Time O(log n_pri) (hoặc O(1) khi chỉ còn đơn tiêu chuẩn), Space O(1).
 
     def is_empty(self):
         return self.express_queue.is_empty() and self.standard_queue.is_empty()
@@ -212,6 +234,8 @@ def generate_orders(n, num_vertices, seed=2024, pickup=None):
                             round(rng.uniform(0.1, 50.0), 1), round(rng.uniform(0.01, 2.0), 2),
                             rng.randint(1, num_vertices - 1), pickup))
     return orders
+    # Phân tích độ phức tạp: vòng lặp chạy đúng n lần, mỗi lần tạo 1 đối tượng Order và append vào list mất O(1).
+    # Kết luận: Time O(n), Space O(n).
 
 
 def save_orders_csv(orders, filepath):
@@ -223,6 +247,8 @@ def save_orders_csv(orders, filepath):
             f.write("%s,%s,%s,%s,%s,%s,%s,%s,%s\n" % (
                 o.order_id, o.created_time, o.priority_level, o.delivery_deadline,
                 o.weight, o.volume, o.destination, pk, o.value))
+    # Phân tích độ phức tạp: duyệt qua từng đơn trong danh sách n phần tử và ghi 1 dòng O(1).
+    # Kết luận: Time O(n), Space O(1) phụ trợ.
 
 
 def _resolve_vertex(token, graph):
@@ -266,6 +292,8 @@ def load_orders_csv(filepath, graph=None):
         except (ValueError, IndexError) as ex:
             print("  [cảnh báo] bỏ qua dòng %d: %s" % (lineno + 1, ex))
     return orders
+    # Phân tích độ phức tạp: đọc toàn bộ file và tách dòng O(L) với L là số dòng; mỗi dòng split(',') và tạo Order mất O(1).
+    # Kết luận: Time O(L), Space O(L) để lưu danh sách lines và orders.
 
 
 def run_tests(verbose=True):

@@ -1,0 +1,327 @@
+\documentclass[12pt,a4paper]{report}
+
+% Compile with pdfLaTeX. Run twice to update the table of contents and lists.
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{eso-pic}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\onehalfspacing
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={Tên báo cáo},
+    pdfauthor={Tên sinh viên hoặc nhóm}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{Tên môn học}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\newcommand{\frontmatterchapter}[1]{%
+    \chapter*{#1}%
+    \addcontentsline{toc}{chapter}{#1}%
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+
+% BIA
+\newgeometry{left=3cm,right=3cm,top=2cm,bottom=2cm}
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \AddToShipoutPictureBG*{%
+        \AtPageLowerLeft{%
+            \setlength{\unitlength}{1cm}%
+            \put(1.4,1.4){{\setlength{\fboxrule}{1.1pt}\color{black!150!black}\framebox(18.2,26.9){}}}%
+            \put(1.55,1.55){{\setlength{\fboxrule}{0.4pt}\color{black!20!black}\framebox(17.9,26.6){}}}%
+        }%
+    }%
+    \vspace*{0.5cm}
+    {\large\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}\par}
+    \vspace{0.2cm}
+    {\large\textbf{KHOA TOÁN - TIN}\par}
+
+    \vspace{0.7cm}
+    \includegraphics[height=8cm]{logo HUST.jpg}\par
+    \vspace{0.7cm}
+
+    {\Large\textbf{BÁO CÁO HỌC PHẦN}\par}
+    {\Large\textbf{CẤU TRÚC DỮ LIỆU VÀ GIẢI THUẬT}\par}
+    \vspace{0.6cm}
+    {\large\textbf{ỨNG DỤNG CẤU TRÚC DỮ LIỆU VÀ THUẬT TOÁN TRONG GIAO HÀNG NỘI THÀNH}\par}
+
+    \vspace{0.9cm}
+    \begin{tabular}{>{\bfseries}r l r}
+        \multicolumn{3}{c}{} \\
+        Giảng viên hướng dẫn: & TS. Đặng Hữu Tú & \\
+        Mã lớp học: & 174348 & \\
+        Nhóm thực hiện: & Nhóm 02 & \\
+    \end{tabular}
+    \begin{tabular}{>{\bfseries}r l r}
+        \multicolumn{3}{c}{} \\
+        Sinh viên thực hiện: & Phan Nguyên An & 202518727 \\
+                   & Nguyễn Việt Anh & 202518731 \\
+                   & Trương Công Đạt & 202518741 \\
+                   & Dương Thị Như Quỳnh & 202518789 \\
+    \end{tabular}
+
+    \vfill
+    {\large\textbf{Hà Nội -- 12/2026}\par}
+\end{titlepage}
+\restoregeometry
+
+% CAC PHAN DAU BAO CAO DUNG SO TRANG LA MA.
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\frontmatterchapter{Lời cảm ơn}
+\begingroup
+\setlength{\parindent}{1cm}
+\hspace*{\parindent}Nhóm chúng em xin trân trọng cảm ơn TS. Đặng Hữu Tú, giảng viên học phần
+Cấu trúc dữ liệu và Giải thuật, đã hướng dẫn và góp ý trong quá trình thực hiện
+đề tài ``Ứng dụng cấu trúc dữ liệu và thuật toán trong giao hàng nội thành''.
+Những kiến thức và định hướng của thầy giúp nhóm tiếp cận bài toán thực tiễn
+có hệ thống, từ mô hình hóa mạng lưới giao hàng bằng đồ thị đến lựa chọn
+thuật toán phù hợp.
+
+Trong quá trình thực hiện, nhóm tìm hiểu thuật toán Dijkstra để xác định đường
+đi ngắn nhất, BFS hoặc Dijkstra để lựa chọn đường đi phù hợp, và chiến lược
+láng giềng gần nhất cho lộ trình giao hàng nhiều điểm. Nhóm cũng vận dụng
+hàng đợi và hàng đợi ưu tiên, ngăn xếp, bài toán cái túi, bảng băm và danh sách
+liên kết để xử lý đơn hàng, tải trọng, tra cứu và lịch sử trạng thái. Việc phân
+tích độ phức tạp và triển khai các giải pháp bằng Python giúp nhóm củng cố kiến
+thức, đồng thời hiểu rõ hơn cách lựa chọn công cụ phù hợp với từng yêu cầu.
+
+Nhóm xin cảm ơn các cá nhân đã hỗ trợ và các thành viên đã phối hợp trong
+quá trình thực hiện báo cáo. Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót;
+nhóm mong nhận được góp ý để tiếp tục hoàn thiện. Nhóm xin chân thành cảm ơn.
+
+Trân trọng,
+\endgroup
+
+\begin{flushright}
+\begin{tabular}{@{}c@{}}
+Hà Nội, ngày 06 tháng 12 năm 2026\\
+\textbf{NHÓM TÁC GIẢ BÁO CÁO}\\[2.0cm]
+\textbf{NHÓM 02}
+\end{tabular}
+\end{flushright}
+
+\tableofcontents
+% \listoffigures
+% \listoftables
+\clearpage
+
+% NOI DUNG CHINH DUNG SO TRANG A RAP.
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+
+\chapter{Tổng quan}
+\section{Vấn đề cơ bản của bài toán giao hàng nội thành}
+\hspace*{\parindent}Bài toán giao hàng nội thành bao gồm nhiều quyết định liên quan
+đến địa điểm, thời gian và nguồn lực. Với mỗi đơn hàng, hệ thống cần xác định
+tuyến đường từ kho hoặc vị trí hiện tại của shipper đến điểm lấy hàng và điểm
+giao; đồng thời cần xem xét thứ tự các đơn, mức độ ưu tiên và khả năng đáp ứng
+của từng shipper. Khi số lượng đơn và địa điểm tăng, các quyết định này trở nên
+khó quản lý thủ công, đặc biệt khi một lựa chọn như phân công shipper có thể ảnh
+hưởng đến quãng đường và thời gian giao các đơn tiếp theo.
+
+Để biểu diễn mạng lưới giao thông, có thể mô hình hóa kho, giao lộ và địa chỉ
+giao hàng thành các đỉnh của đồ thị; các tuyến đường nối giữa chúng là các cạnh
+có trọng số biểu thị khoảng cách hoặc thời gian di chuyển. Trên mô hình này,
+bài toán tìm đường cần xác định một tuyến hợp lệ có tổng trọng số nhỏ từ điểm
+xuất phát đến điểm đích. Việc chọn shipper cũng cần dựa trên đường đi trong
+mạng lưới và trạng thái sẵn sàng của shipper, thay vì chỉ so sánh khoảng cách
+trực tiếp giữa hai vị trí. Nếu không tồn tại tuyến nối đến điểm cần giao, hệ
+thống cần nhận biết và xử lý riêng trường hợp đó.
+
+Ngoài việc giao một đơn, hệ thống còn cần xử lý nhiều đơn đang chờ theo thứ tự
+phù hợp. Đơn thông thường có thể được đưa vào hàng đợi, trong khi đơn hỏa tốc
+cần được xét theo mức ưu tiên. Khi một chuyến có nhiều điểm giao, thứ tự ghé
+các điểm ảnh hưởng đến tổng quãng đường; còn khi xếp hàng lên xe, tổng khối
+lượng kiện hàng không được vượt quá sức chứa cho phép. Vì vậy, hệ thống cần
+xem xét đồng thời yêu cầu về tuyến đường, thứ tự xử lý và giới hạn tải trọng.
+
+Một yêu cầu khác là tra cứu nhanh đơn hàng theo mã và lưu lại các lần thay đổi
+trạng thái, chẳng hạn từ lúc chờ xử lý đến khi được lấy và giao thành công.
+Thông tin này giúp theo dõi tiến trình của từng đơn và hỗ trợ kiểm tra lại quá
+trình xử lý. Các chức năng trên tạo thành một chuỗi nghiệp vụ có liên hệ với
+nhau, từ tiếp nhận đơn, phân công và lập lộ trình đến cập nhật kết quả giao.
+
+Từ những vấn đề đó, đề tài ``Ứng dụng cấu trúc dữ liệu và thuật toán trong giao
+hàng nội thành'' tập trung mô phỏng các nghiệp vụ chính bằng chương trình Python.
+Đồ thị có trọng số được dùng để biểu diễn mạng lưới đường; các thuật toán tìm
+đường và lập lộ trình hỗ trợ việc di chuyển; hàng đợi, hàng đợi ưu tiên, ngăn
+xếp, bảng băm và danh sách liên kết được xem xét cho việc quản lý đơn, xếp hàng
+lên xe và lưu lịch sử. Chất lượng giải pháp không chỉ được xem xét qua kết quả
+đúng mà còn qua độ phức tạp của các thao tác và khả năng xử lý những bộ dữ liệu
+kiểm thử có quy mô khác nhau.
+
+\section{Mục tiêu của đề tài}
+Mục tiêu chung của đề tài là nghiên cứu, thiết kế và xây dựng chương trình mô
+phỏng một số nghiệp vụ giao hàng nội thành bằng Python. Qua đó, nhóm vận dụng
+các cấu trúc dữ liệu và thuật toán phù hợp để biểu diễn mạng lưới giao thông,
+tìm đường, quản lý đơn hàng và hỗ trợ tổ chức hoạt động giao hàng.
+
+\noindent\textbf{Mục tiêu lý thuyết}
+\begin{itemize}
+    \item Hiểu cách mô hình hóa mạng lưới giao thông thành đồ thị có trọng số
+    và biểu diễn các địa điểm, tuyến đường bằng cấu trúc dữ liệu phù hợp.
+    \item Nắm được nguyên lý của Dijkstra, BFS và chiến lược láng giềng gần
+    nhất; tìm hiểu quay lui hoặc quy hoạch động cho bài toán lộ trình có số
+    điểm giao nhỏ.
+    \item Hiểu vai trò của hàng đợi, hàng đợi ưu tiên, ngăn xếp, bài toán cái
+    túi, bảng băm và danh sách liên kết; phân tích độ phức tạp của các thao tác
+    chính.
+\end{itemize}
+
+\noindent\textbf{Mục tiêu thực hành}
+\begin{itemize}
+    \item Thiết kế và cài đặt bằng Python các cấu trúc dữ liệu, thuật toán
+    chính phục vụ những nghiệp vụ thuộc phạm vi đề tài, hạn chế sử dụng sẵn
+    các cấu trúc hoặc thuật toán mà yêu cầu đề tài cần tự cài đặt.
+    \item Tổ chức dữ liệu giao hàng và xây dựng chức năng đọc, ghi dữ liệu từ
+    tệp hoặc cơ sở dữ liệu.
+    \item Xây dựng các ca kiểm thử cho dữ liệu hợp lệ, dữ liệu biên và trường
+    hợp không tìm được lời giải; đo thời gian xử lý trên các bộ dữ liệu có quy
+    mô khác nhau.
+\end{itemize}
+
+\noindent\textbf{Mục tiêu ứng dụng thực tế}
+\begin{itemize}
+    \item Mô phỏng việc tìm tuyến đường ngắn từ kho hoặc vị trí shipper đến
+    điểm lấy, giao hàng và hỗ trợ chọn shipper phù hợp theo vị trí, trạng thái
+    sẵn sàng.
+    \item Hỗ trợ tổ chức các đơn chờ và đơn hỏa tốc, lập thứ tự ghé nhiều điểm
+    giao, đồng thời xem xét thứ tự xếp hàng và giới hạn tải trọng xe.
+    \item Tra cứu đơn theo mã và theo dõi lịch sử trạng thái, từ đó minh họa
+    cách các cấu trúc dữ liệu và thuật toán có thể phối hợp trong một quy trình
+    giao hàng nội thành.
+\end{itemize}
+
+% \section{Đối tượng và phạm vi}
+% [Xác định đối tượng, phạm vi nội dung và giới hạn của đề tài.]
+
+% \section{Phương pháp thực hiện}
+% [Mô tả phương pháp thu thập dữ liệu, phân tích hoặc xây dựng giải pháp.]
+
+% \section{Cấu trúc báo cáo}
+% [Giới thiệu ngắn gọn nội dung các chương.]
+
+\chapter{Thuật toán}
+\section{Xây dựng thuật toán}
+\subsection{Phân tích bài toán}
+[Mô tả bài toán, dữ liệu đầu vào, kết quả đầu ra và các trường hợp cần xử lý.]
+
+\subsection{Lựa chọn cấu trúc dữ liệu}
+[Trình bày cấu trúc dữ liệu được lựa chọn và lý do lựa chọn.]
+\subsubsection{Đồ thị biểu diễn bản đồ giao thông (Danh sách kề)}
+\subsubsection{Hàng đợi ưu tiên (Min-Heap, Max-Heap) và Hàng đợi FIFO}
+\subsubsection{Ngăn xếp xếp dỡ hàng hóa (Stack)}
+\subsubsection{Bảng băm và Danh sách liên kết theo dõi đơn hàng}
+
+\subsection{Thuật toán đề xuất}
+[Mô tả ý tưởng, các bước thực hiện và thiết kế thuật toán.]
+\subsubsection{Tìm đường đi ngắn nhất bằng thuật toán Dijkstra}
+\subsubsection{Phân công shipper gần nhất bằng BFS và Dijkstra dừng sớm}
+\subsubsection{Lập lộ trình nhiều điểm (Held-Karp DP và Láng giềng gần nhất)}
+\subsubsection{Tối ưu tải trọng xe bằng Quy hoạch động Cái túi 0/1}
+
+\subsection{Độ phức tạp thuật toán}
+[Phân tích độ phức tạp thời gian và bộ nhớ.]
+\subsubsection{Độ phức tạp các cấu trúc dữ liệu nền tảng}
+\subsubsection{Độ phức tạp các thuật toán định tuyến và tối ưu}
+
+\section{Thiết kế và phân chia chương trình}
+\subsection{Kiến trúc và phân rã hệ thống}
+[Mô tả các thành phần hoặc mô-đun chính và nhiệm vụ của từng thành phần.]
+
+\subsection{Lưu đồ và quy trình xử lý}
+[Trình bày lưu đồ tổng thể và các quy trình xử lý quan trọng.]
+
+\subsection{Thiết kế dữ liệu và giao diện}
+[Mô tả cách tổ chức dữ liệu, xử lý tệp và giao diện (nếu có).]
+\subsubsection{Định dạng tệp bản đồ (.txt) và tệp đơn hàng (.csv)}
+\subsubsection{Giao diện dòng lệnh (CLI) và đầu ra văn bản}
+
+\section{Kết quả thử nghiệm}
+\subsection{Thiết lập thử nghiệm}
+[Mô tả môi trường, dữ liệu đầu vào và tiêu chí đánh giá.]
+
+\subsection{Kết quả và đánh giá}
+[Trình bày kết quả thử nghiệm, đối chiếu với mục tiêu và nêu hạn chế.]
+\subsubsection{Kiểm thử đúng đắn các mô-đun và tích hợp toàn hệ thống}
+\subsubsection{Đánh giá hiệu năng thuật toán tìm đường (Dijkstra Min-Heap vs Tuyến tính)}
+\subsubsection{Đánh giá hiệu năng hàng đợi đơn hàng (Heap và FIFO liên kết)}
+\subsubsection{Đánh giá hiệu năng phân công shipper (Dijkstra 1 lần vs K lần)}
+\subsubsection{Đánh giá bài toán lộ trình nhiều điểm (TSP DP vs Tham lam)}
+\subsubsection{Đánh giá bài toán cái túi 0/1 (Knapsack DP vs Tham lam vs Vét cạn)}
+\subsubsection{Đánh giá bảng băm tra cứu đơn hàng và tỷ lệ va chạm}
+
+\chapter{Kết luận}
+\section{Kết quả đạt được}
+[Tóm tắt nội dung đã thực hiện và các kết quả chính.]
+
+\section{Hướng phát triển}
+[Nêu các đề xuất hoặc hướng phát triển tiếp theo.]
+
+\chapter{Phân công và đánh giá công việc}
+
+\begin{table}[H]
+    \centering
+    \caption{Bảng phân công và đánh giá công việc của nhóm}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|c|p{4.2cm}|p{4.8cm}|p{2.6cm}|p{2.2cm}|}
+        \hline
+        \textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ} & \textbf{Đánh giá} & \textbf{Chữ ký} \\
+        \hline
+        1 & Phan Nguyên An & [Nhiệm vụ thành viên 1] & [Hoàn thành] & \\
+        \hline
+        2 & Nguyễn Việt Anh & [Nhiệm vụ thành viên 2] & [Hoàn thành] & \\
+        \hline
+        3 & Trương Công Đạt & [Nhiệm vụ thành viên 3] & [Hoàn thành] & \\
+        \hline
+        4 & Dương Thị Như Quỳnh & [Nhiệm vụ thành viên 4] & [Hoàn thành] & \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\frontmatterchapter{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+    \bibitem{tailieu-sach}
+    [Họ tên tác giả], \textit{[Tên sách]}, [Nhà xuất bản], [Năm].
+
+    \bibitem{tailieu-web}
+    [Tên tác giả hoặc tổ chức], ``[Tên trang hoặc bài viết],'' [Năm].
+    Truy cập tại: \url{https://example.com/}
+\end{thebibliography}
+
+\appendix
+\chapter{Phụ lục mã nguồn}
+[Đưa mã nguồn, dữ liệu thử nghiệm hoặc nội dung bổ sung vào đây.]
+
+\end{document}

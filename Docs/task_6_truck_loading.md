@@ -1,28 +1,59 @@
-# NHIỆM VỤ 06: XẾP HÀNG LÊN XE VÀ TỐI ƯU TẢI TRỌNG (TRUCK LOADING & KNAPSACK OPTIMIZATION)
+# NHIỆM VỤ 06: TỐI ƯU TẢI TRỌNG & XẾP HÀNG LÊN XE (`truck_loading.py`)
 
 ---
 
-## 1. TỔNG QUAN NHIỆM VỤ (OVERVIEW)
-- **Mục tiêu**: Giải quyết trọn vẹn quy trình bốc xếp hàng hóa lên phương tiện vận chuyển (xe tải hoặc thùng hàng xe máy của shipper) thỏa mãn 2 điều kiện:
-  1. **Giới hạn tải trọng (Capacity Constraint)**: Phương tiện chỉ chở được tối đa khối lượng $W_{max}$. Cần chọn tập đơn hàng có tổng giá trị giao dịch hoặc mức độ cấp thiết lớn nhất sao cho tổng khối lượng không vượt quá $W_{max}$ (Bài toán Cái túi 0/1 - 0/1 Knapsack Problem).
-  2. **Thứ tự xếp hàng vật lý (Physical Loading Order - LIFO)**: Kiện hàng giao sau phải xếp vào sâu trong thùng xe trước; kiện hàng giao đầu tiên phải nằm ngay cửa thùng xe để bốc dỡ thuận tiện nhất mà không cần đảo lộn toàn bộ hàng trong thùng (Ngăn xếp - Stack).
-- **Yêu cầu cốt lõi**:
-  - Tự cài đặt thuật toán **Quy hoạch động giải bài toán Cái túi 0/1** (0/1 Knapsack DP).
-  - Tự cài đặt cấu trúc dữ liệu **Ngăn xếp (Stack - LIFO)** từ đầu.
-  - Kết nối thứ tự giao hàng từ module Lập lộ trình (`route_planner.py`) để xếp hàng vào thùng xe theo đúng thứ tự đảo ngược.
+## 1. VỊ TRÍ TRONG BÁO CÁO & PHẠM VI TRIỂN KHAI
+- **Vị trí trong `BC_Nhom_2.tex`**:
+  - **Mục 2.1 (Xây dựng thuật toán)**: Quy hoạch động Cái túi 0/1 (chọn đơn tối đa giá trị không vượt tải trọng) và cơ chế Ngăn xếp Stack (LIFO) để bốc xếp theo thứ tự giao hàng.
+  - **Mục 2.2 (Thiết kế chương trình)**: Cài đặt `CustomStack`, `_merge_sort`, `knapsack_01` (mảng 1 chiều + bảng cờ `bytearray` truy vết + làm tròn `scale`), `knapsack_greedy`, `load_truck_for_route`.
+  - **Mục 2.3 (Kết quả thử nghiệm)**: Kết quả benchmark `bench_knapsack` (DP vs Tham lam vs Vét cạn $2^N$) và kịch bản mô phỏng xe 500 kg / 30 đơn.
+- **Trạng thái**: **Đã triển khai hoàn chỉnh** và tích hợp vào `main.py`. *(Lưu ý: `main.py` chạy `knapsack_01` trước `plan_multi_stop_route` để không lập lộ trình qua các đơn bị loại do vượt tải trọng).*
 
 ---
 
-## 2. VAI TRÒ TRONG DỰ ÁN VÀ BÁO CÁO CHUNG
-- **Đảm bảo tính khả thi thực tế và an toàn vận chuyển**: Một thuật toán tìm đường dù tối ưu đến mấy cũng trở nên vô nghĩa nếu xe bị chở quá tải trọng cho phép (vi phạm luật giao thông hoặc hỏng xe) hoặc shipper phải mất 30 phút dỡ hết thùng hàng ra lề đường chỉ để lấy một bưu kiện nằm dưới đáy.
-- **Cầu nối giữa Kế hoạch lộ trình và Thực thi thực tế**: Nhận kết quả lộ trình từ `route_planner.py` và đưa vào ngăn xếp xếp dỡ.
-- **Trong báo cáo LaTeX**:
-  - Trình bày tại Chương 2 (Ngăn xếp Stack) và Chương 3 (Quy hoạch động giải Knapsack).
-  - Phân tích chi tiết công thức truy hồi quy hoạch động và bảng phương án.
+## 2. PHÂN TÍCH BÀI TOÁN & LỰA CHỌN CẤU TRÚC DỮ LIỆU
+
+### 2.1. Yêu cầu bài toán
+- **Bài toán 1 – Chọn đơn vừa tải trọng**: Cho $N$ đơn hàng ứng viên trong một lô (`batch`) với khối lượng thực `weight` và giá trị `value`, cùng giới hạn tải trọng xe `max_capacity`. Chọn tập đơn có tổng `value` lớn nhất sao cho tổng `weight <= max_capacity`.
+- **Bài toán 2 – Xếp hàng lên thùng xe**: Thùng xe chỉ mở 1 cửa phía sau, nên đơn giao trước phải nằm trên cùng, đơn giao sau phải xếp vào sâu bên trong trước.
+
+### 2.2. Cấu trúc dữ liệu & Thuật toán được chọn
+- **Quy hoạch động Cái túi 0/1 (`knapsack_01`)**: Đảm bảo tìm được nghiệm tối ưu tuyệt đối với khối lượng nguyên hóa.
+- **Ngăn xếp tự cài đặt (`CustomStack` dùng danh sách liên kết đơn)**: Thao tác `push`, `pop`, `peek` đạt $O(1)$ theo đúng nguyên lý LIFO (Last-In, First-Out).
+
+| Bài toán | Phương pháp so sánh | Độ phức tạp | Nhận xét / Lý do lựa chọn |
+| :--- | :--- | :--- | :--- |
+| Chọn tải trọng | **Knapsack 0/1 DP (Đã chọn)** | $O(N \cdot W)$ ($W = \text{capacity} \times \text{scale}$) | Cho nghiệm tối ưu với bài toán chọn nguyên kiện hàng (0/1). |
+| Chọn tải trọng | Tham lam theo `value / weight` (`knapsack_greedy`) | $O(N \log N)$ (dùng `_merge_sort` tự viết) | Cài đặt thêm để **đối chứng**; nhanh nhưng không đảm bảo tối ưu cho bài 0/1. |
+| Chọn tải trọng | Vét cạn đệ quy (`knapsack_brute_force`) | $O(2^N)$ | Cài đặt thêm để **kiểm chứng** DP với $N \le 20$. |
+| Bốc xếp hàng | **Ngăn xếp `CustomStack` LIFO (Đã chọn)** | $O(1)$ mỗi thao tác | Phù hợp với đặc thù vật lý thùng xe 1 cửa (giao trước lấy ở đỉnh). |
 
 ---
 
-## 3. CẤU TRÚC THƯ MỤC VÀ LIÊN KẾT FILE
+## 3. THUẬT TOÁN ĐỀ XUẤT & ĐỘ PHỨC TẠP
+
+### 3.1. Quy hoạch động Cái túi 0/1 (`knapsack_01`)
+1. **Quy đổi số nguyên an toàn (`_units`)**: Đổi `max_capacity` và `o.weight` từ số thực (kg) sang số nguyên theo `scale` (mặc định `scale = 10`, tức độ chính xác $0.1$ kg), làm tròn **lên** (`i < x - 1e-9 -> i += 1`) để đảm bảo không bao giờ chở quá tải thực tế.
+2. **Cập nhật bảng DP 1 chiều**: Khởi tạo `dp = [0] * (W + 1)`. Với mỗi đơn hàng `i` có khối lượng nguyên `wt` và giá trị `val`:
+   - Duyệt `w` **giảm dần** từ `W` về `wt` để mỗi đơn chỉ được chọn tối đa 1 lần:
+   - Nếu `dp[w - wt] + val > dp[w]`: cập nhật `dp[w] = dp[w - wt] + val` và đánh dấu `take[i][w] = 1`.
+3. **Truy vết ngược**: Đi từ `i = n - 1` về `0` với `w = W`; nếu `take[i][w] == 1` thì thêm `orders[i]` vào kết quả và giảm `w -= wi[i]`, sau đó đảo lại theo thứ tự ban đầu.
+
+### 3.2. Quy trình xếp hàng LIFO (`load_truck_for_route`)
+1. `order_orders_by_route`: Sắp lại các đơn đã chọn theo đúng thứ tự đỉnh giao trong `route_vertices` (những đơn cùng điểm giao đứng liền nhau). Chi phí $O(R \cdot K)$ với $R$ là số điểm dừng, $K$ là số đơn đã chọn.
+2. `load_truck`: Duyệt danh sách đã sắp theo chiều **ngược từ cuối về đầu** (`D_k` $\rightarrow \dots \rightarrow$ `D_1`) và gọi `truck_stack.push(...)`. Nhờ vậy `D_1` nằm trên đỉnh stack và được rút ra đầu tiên khi gọi `deliver_next_stop(truck_stack)` (`pop`).
+
+### 3.3. Độ phức tạp
+- `CustomStack`: `push`, `pop`, `peek`, `is_empty`, `size` $\rightarrow$ Time $O(1)$, Space $O(1)$ mỗi thao tác; `to_list` $\rightarrow$ Time/Space $O(K)$.
+- `_merge_sort`: Time $O(N \log N)$, Space $O(N)$.
+- `knapsack_01`: Time $O(N \cdot W)$ (với $W = \lceil \text{max\_capacity} \times \text{scale} \rceil$); bảng `dp` tốn $O(W)$, bảng cờ `take` dùng `bytearray` tốn $O(N \cdot W)$ byte.
+- `knapsack_greedy`: Time $O(N \log N)$, Space $O(N)$.
+
+---
+
+## 4. THIẾT KẾ CHƯƠNG TRÌNH & GIẢI THÍCH MÃ NGUỒN (`truck_loading.py`)
+
+### 4.1. Cấu trúc thư mục liên quan
 ```text
 project-root/
 │
@@ -33,77 +64,20 @@ project-root/
 │   ├── task_6_truck_loading.md
 │   └── testing/
 │       └── 06_truck_loading.md
-└── test.py                  # File chạy test kiểm thử
+└── test.py                  # File chạy test kiểm thử & benchmark
 ```
 
----
-
-## 4. CÔNG NGHỆ, PHƯƠNG PHÁP & SO SÁNH ĐÁNH GIÁ
-
-### 4.1. Các phương pháp được lựa chọn
-1. **Bài toán chọn hàng - Quy hoạch động Cái túi 0/1 (0/1 Knapsack DP)**:
-   - Đặt $DP[i][w]$ là giá trị lớn nhất có thể đạt được khi xét $i$ đơn hàng đầu tiên với tải trọng tối đa $w$.
-   - Công thức truy hồi:
-     $$DP[i][w] = \max(DP[i-1][w], DP[i-1][w - w_i] + v_i) \quad \text{với } w \ge w_i$$
-   - Độ phức tạp thời gian: $O(N \cdot W_{max})$.
-   - Độ phức tạp không gian: $O(W_{max})$ (tối ưu hóa mảng 1 chiều).
-2. **Cấu trúc xếp dỡ vật lý - Ngăn xếp tự cài đặt (Custom Stack - LIFO)**:
-   - Các kiện hàng được đẩy (`push`) vào thùng xe theo thứ tự ngược lại của lộ trình giao. Khi đến điểm giao, chỉ cần lấy (`pop`) đúng kiện hàng trên cùng ra.
-   - Thao tác `push`, `pop`, `peek`: đều đạt $O(1)$.
-
-### 4.2. So sánh với các phương pháp khác & Lý do không chọn
-| Bài toán | Phương pháp so sánh | Đánh giá | Lý do không chọn |
-| :--- | :--- | :--- | :--- |
-| **Chọn tải trọng** | **Vét cạn ($2^N$)** | Kiểm tra toàn bộ $2^N$ tập con | Quá chậm, với 50 đơn hàng tiềm năng thì $2^{50} \approx 1.12 \times 10^{15}$ phép tính $\implies$ không thể thực thi. |
-| **Chọn tải trọng** | **Tham lam theo tỷ lệ giá/khối lượng ($v_i / w_i$)** | Nhanh ($O(N \log N)$) | Chỉ giải quyết tối ưu cho bài toán Cái túi dạng phân số (Fractional Knapsack). Đối với kiện hàng nguyên vẹn (0/1 Knapsack), tham lam có thể cho kết quả sai lệch rất xa nghiệm tối ưu. |
-| **Quản lý bốc xếp** | **Hàng đợi FIFO** | $O(1)$ | Sai lệch quy luật vật lý: thùng xe tải chỉ có 1 cửa sau. Nếu dùng FIFO (vào trước ra trước) thì kiện cần lấy lại nằm sâu tận đầu xe, bắt buộc phải bốc toàn bộ hàng ra ngoài. |
+### 4.2. Giải thích chi tiết các lớp và hàm đã cài đặt
+- **Lớp `StackNode` & `CustomStack`**:
+  - Lưu con trỏ `top` và `_size`. Khi `push`, tạo node mới trỏ `node.next = self.top` và cập nhật `self.top = node`; khi `pop`, dịch `self.top = node.next`.
+  - Phương thức `to_list()` trả về danh sách từ đỉnh xuống đáy phục vụ kiểm tra/hiển thị.
+- **Hàm `_merge_sort(items, key, descending=False)`**: Tự cài đặt thuật toán sắp xếp trộn ổn định $O(N \log N)$ (không dùng `sorted()` hay `.sort()` có sẵn của Python) để xếp hạng tỷ lệ `value / weight` trong `knapsack_greedy`.
+- **Hàm `knapsack_01(orders, max_capacity, scale=10)`**: Trả về bộ ba `(selected_orders, total_value, total_weight)`. Việc tách bảng đánh dấu `take` bằng `bytearray` giúp tiết kiệm bộ nhớ hơn nhiều so với lưu bảng số nguyên 2 chiều `dp[i][w]`.
+- **Hàm `order_orders_by_route`, `load_truck`, `deliver_next_stop`, `load_truck_for_route`**: Kết nối đầu ra của `route_planner.py` với `CustomStack` để hoàn thiện bước xếp hàng và dỡ hàng tại từng điểm dừng.
 
 ---
 
-## 5. CÁC THUẬT TOÁN & CẤU TRÚC DỮ LIỆU CẦN CÀI ĐẶT
-1. **Cấu trúc Ngăn xếp (`CustomStack`)**:
-   - Tự xây dựng bằng Danh sách liên kết đơn hoặc Mảng động tự co giãn.
-   - Các phương thức: `push(item)`, `pop()`, `peek()`, `is_empty()`, `size()`.
-2. **Thuật toán Quy hoạch động Knapsack 0/1 (`solve_knapsack_01`)**:
-   - Nhận vào danh sách đơn hàng (mỗi đơn có khối lượng `weight` và giá trị/độ ưu tiên `value`) và giới hạn tải trọng xe `max_capacity`.
-   - Tính toán bảng phương án và truy vết (Backtracking) để tìm chính xác danh sách các đơn hàng được chọn.
-3. **Quy trình phối hợp bốc dỡ (`load_truck_for_route`)**:
-   - Nhận danh sách đơn đã được sắp xếp theo lộ trình giao từ `route_planner.py`: $[D_1, D_2, \dots, D_k]$ ($D_1$ giao trước, $D_k$ giao sau cùng).
-   - Đảo ngược thứ tự và lần lượt `push` vào thùng xe: `push(D_k) -> ... -> push(D_1)`.
-   - Tại điểm đến, tài xế chỉ việc gọi `truck.pop()` để giao đúng đơn của khách hàng.
-
----
-
-## 6. CHI TIẾT THIẾT KẾ FILE VÀ CÁC HÀM TRONG `truck_loading.py`
-
-### 6.1. Cấu trúc Ngăn xếp
-- `class StackNode`:
-  - `data`: Kiện hàng / Đơn hàng.
-  - `next`: Con trỏ tới phần tử bên dưới trong ngăn xếp.
-- `class CustomStack`:
-  - `push(self, order)`: Đặt kiện hàng lên đỉnh ngăn xếp. $O(1)$.
-  - `pop(self)`: Lấy kiện hàng trên cùng ra giao khách. $O(1)$.
-  - `peek(self)`: Xem kiện hàng trên cùng hiện tại là đơn nào. $O(1)$.
-  - `is_empty(self)`: Kiểm tra thùng xe rỗng. $O(1)$.
-
-### 6.2. Các hàm giải thuật
-- `knapsack_01(orders, max_capacity)`:
-  - Đầu vào: Danh sách đơn hàng `orders`, giới hạn tải trọng `max_capacity`.
-  - Đầu ra: `(selected_orders, total_value, total_weight)`.
-  - Độ phức tạp: Thời gian $O(N \cdot W)$, Bộ nhớ $O(W)$.
-- `load_truck(truck_stack, ordered_stops)`:
-  - Đẩy các đơn hàng vào thùng xe theo thứ tự nghịch đảo của lộ trình.
-- `deliver_next_stop(truck_stack)`:
-  - Rút đơn hàng trên cùng ra khỏi thùng xe khi đến điểm giao hàng.
-
----
-
-## 7. KẾT QUẢ ĐẦU RA CẦN ĐẠT (DELIVERABLES)
-1. **Mã nguồn `truck_loading.py`**:
-   - Cài đặt hoàn chỉnh thuật toán Quy hoạch động Cái túi 0/1 (có truy vết nghiệm).
-   - Cài đặt cấu trúc Stack thuần túy không dùng thư viện.
-2. **Kiểm thử mô phỏng**:
-   - Thử nghiệm với xe tải có tải trọng 500 kg và danh sách 30 đơn hàng với trọng lượng và giá trị khác nhau.
-   - Mô phỏng quá trình shipper lần lượt ghé từng điểm và lấy hàng ra khỏi thùng xe theo cơ chế LIFO.
-3. **Báo cáo LaTeX**:
-   - Giải thích bảng quy hoạch động và sơ đồ minh họa cơ chế bốc dỡ hàng theo ngăn xếp (Stack).
+## 5. KIỂM THỬ THỰC TẾ & ĐÁNH GIÁ CHO BÁO CÁO
+- **Kiểm thử đúng đắn (`truck_loading.run_tests()`)**: Kiểm tra `CustomStack` LIFO, đối chiếu `knapsack_01` với `knapsack_brute_force` trên dữ liệu ngẫu nhiên, và kiểm tra thứ tự `deliver_next_stop` khớp đúng thứ tự lộ trình `[D_1, ..., D_k]`.
+- **Kết quả thực tế đã xác nhận** (`python test.py --no-bench`): `truck_loading: ĐẠT`.
+- **Benchmark trong `test.py` (`bench_knapsack`)**: Đo thời gian chạy và giá trị đạt được của `knapsack_01`, `knapsack_greedy` và `knapsack_brute_force` với tải trọng 500 kg, $N \in \{10, 15, 20, 30, 100, 300\}$, kèm kịch bản 30 đơn / xe 500 kg; xuất `results/bench_knapsack.csv`. Nhóm chạy `python test.py` để lấy số liệu thực tế đưa vào Mục 2.3 của báo cáo.

@@ -1,28 +1,56 @@
-# NHIỆM VỤ 05: HÀNG ĐỢI ĐƠN HÀNG CHỜ XỬ LÝ (ORDER DISPATCH QUEUE & PRIORITY QUEUE)
+# NHIỆM VỤ 05: QUẢN LÝ HÀNG ĐỢI ĐƠN HÀNG (`order_queue.py`)
 
 ---
 
-## 1. TỔNG QUAN NHIỆM VỤ (OVERVIEW)
-- **Mục tiêu**: Quản lý dòng đơn hàng phát sinh liên tục trong ngày, phân loại và đưa vào hàng chờ xử lý điều phối dựa trên mức độ ưu tiên của dịch vụ (ví dụ: Hỏa tốc - Express vs. Tiêu chuẩn - Standard).
-- **Yêu cầu cốt lõi**:
-  - Tự cài đặt hai cấu trúc dữ liệu nền tảng từ đầu:
-    1. **Hàng đợi thông thường (FIFO Queue)**: Dành cho đơn hàng giao tiêu chuẩn (đến trước xử lý trước).
-    2. **Hàng đợi ưu tiên (Priority Queue dựa trên Max-Heap / Min-Heap)**: Dành cho đơn hỏa tốc, đơn hẹn giờ hoặc đơn có trọng số ưu tiên cao.
-  - Hỗ trợ thêm đơn mới (`push`), lấy đơn kế tiếp cần giao (`pop`), xem đơn đầu (`peek`).
-  - Phân tích độ phức tạp thời gian và không gian chi tiết.
+## 1. VỊ TRÍ TRONG BÁO CÁO & PHẠM VI TRIỂN KHAI
+- **Vị trí trong `BC_Nhom_2.tex`**:
+  - **Mục 2.1 (Xây dựng thuật toán)**: Mô hình phân loại đơn theo độ ưu tiên (`OrderDispatcher`), cấu trúc Hàng đợi liên kết FIFO và Binary Max-Heap.
+  - **Mục 2.2 (Thiết kế chương trình)**: Giải thích các lớp `Order`, `StandardOrderQueue`, `PriorityOrderQueue`, `OrderDispatcher`, cơ chế so sánh đa tiêu chí và đọc/ghi CSV.
+  - **Mục 2.3 (Kết quả thử nghiệm)**: Kết quả benchmark `bench_order_queue` (Heap vs duyệt mảng; FIFO liên kết vs `list.pop(0)`) và kết quả chạy thử trên bộ dữ liệu `testcases/test_orders_*.csv`.
+- **Trạng thái**: **Đã triển khai hoàn chỉnh**, kèm comment phân tích độ phức tạp ở cuối từng hàm trong mã nguồn và đã kiểm thử với các file CSV 10, 100, 1000 đơn.
 
 ---
 
-## 2. VAI TRÒ TRONG DỰ ÁN VÀ BÁO CÁO CHUNG
-- **"Cổng tiếp nhận" (Ingestion Gateway) của hệ thống**: Mọi đơn hàng từ khách hàng sau khi tạo phải đi qua module này trước khi được phân công shipper hay đóng hàng lên xe.
-- **Đảm bảo Cam kết chất lượng dịch vụ (SLA - Service Level Agreement)**: Giúp công ty logistics ưu tiên giải quyết các đơn hàng giá trị cao hoặc đơn giao gấp trong 1 giờ.
-- **Trong báo cáo LaTeX**:
-  - Trình bày tại Chương 2 (Cấu trúc dữ liệu tuyến tính và cây phân cấp).
-  - Phân tích chi tiết tại sao mảng thông thường không đáp ứng được yêu cầu về thời gian khi khối lượng đơn hàng lên đến hàng triệu đơn mỗi ngày.
+## 2. PHÂN TÍCH BÀI TOÁN & LỰA CHỌN CẤU TRÚC DỮ LIỆU
+
+### 2.1. Yêu cầu bài toán
+- **Đầu vào**: Luồng đơn hàng `Order` (từ bộ sinh ngẫu nhiên hoặc file CSV) gồm mã đơn, thời điểm tạo, mức độ ưu tiên (`3` = Hỏa tốc, `2` = Nhanh, `1` = Tiêu chuẩn), hạn giao, khối lượng, thể tích, điểm giao/lấy hàng, giá trị.
+- **Đầu ra**: Cơ chế tiếp nhận và rút đơn bảo đảm các đơn ưu tiên (`priority_level >= EXPRESS_THRESHOLD = 2`) luôn được xử lý trước đơn tiêu chuẩn; các đơn cùng mức ưu tiên xử lý theo thời gian tạo sớm hơn.
+
+### 2.2. Cấu trúc dữ liệu được chọn
+1. **`StandardOrderQueue` (Danh sách liên kết đơn có `head` và `tail`)**: Dùng cho đơn tiêu chuẩn ($priority = 1$), đạt $O(1)$ cho cả `enqueue` và `dequeue`.
+2. **`PriorityOrderQueue` (Binary Max-Heap trên mảng)**: Dùng cho đơn Nhanh và Hỏa tốc ($priority \ge 2$), đạt $O(\log n)$ cho `push` và `pop`, $O(1)$ cho `peek`.
+
+| Cấu trúc so sánh | Thêm phần tử | Lấy phần tử kế tiếp | Lý do lựa chọn / không chọn |
+| :--- | :--- | :--- | :--- |
+| **Danh sách liên kết FIFO (Đã chọn cho đơn thường)** | $O(1)$ | $O(1)$ | Không phải dồn phần tử như `list.pop(0)` ($O(n)$). |
+| **Binary Heap (Đã chọn cho đơn ưu tiên)** | $O(\log n)$ | $O(\log n)$ | Cân bằng giữa tốc độ và cài đặt gọn bằng mảng, nhanh vượt trội so với quét mảng $O(n)$ khi $n$ lớn. |
+| Mảng Python (`list.pop(0)`) | $O(1)$ | $O(n)$ | Quá chậm với hàng chục nghìn đơn do phải dịch mảng mỗi lần lấy đầu. |
+| Mảng giữ thứ tự (Sorted Array) | $O(n)$ | $O(1)$ | Tốn $O(n)$ dịch chuyển mỗi lần chèn đơn mới. |
+| Thư viện `queue.Queue`, `heapq` | $O(\log n)$ | $O(\log n)$ | Không sử dụng theo yêu cầu tự cài đặt cấu trúc dữ liệu. |
 
 ---
 
-## 3. CẤU TRÚC THƯ MỤC VÀ LIÊN KẾT FILE
+## 3. THUẬT TOÁN ĐỀ XUẤT & ĐỘ PHỨC TẠP
+
+1. **Quy tắc so sánh trong `PriorityOrderQueue._compare(order_a, order_b)`**: Trả về `True` nếu `order_a` được phục vụ trước `order_b` theo 3 bậc:
+   - Bậc 1: `priority_level` lớn hơn được ưu tiên trước.
+   - Bậc 2 (nếu cùng `priority_level`): `created_time` nhỏ hơn (tạo sớm hơn) được ưu tiên trước.
+   - Bậc 3 (nếu trùng cả thời gian): `order_id` nhỏ hơn theo thứ tự từ điển để đảm bảo kết quả xác định.
+2. **Thao tác Heap**:
+   - `push(order)`: Thêm vào cuối mảng `heap` ($O(1)$) rồi gọi `_sift_up` đổi chỗ dần lên nút cha `(i - 1) // 2` tối đa $\lfloor \log_2 n \rfloor$ bước.
+   - `pop()`: Đổi phần tử cuối lên gốc rồi gọi `_sift_down(0)` chọn con tốt hơn giữa `2*i + 1` và `2*i + 2` để đẩy xuống tối đa $\lfloor \log_2 n \rfloor$ bước.
+3. **Độ phức tạp tổng hợp**:
+   - `StandardOrderQueue`: `enqueue`, `dequeue`, `peek` $\rightarrow$ Time $O(1)$, Space $O(1)$ cho mỗi thao tác.
+   - `PriorityOrderQueue`: `_sift_up`, `_sift_down`, `push`, `pop` $\rightarrow$ Time $O(\log n)$, Space $O(1)$ phụ trợ; `peek` $\rightarrow$ Time $O(1)$.
+   - `OrderDispatcher`: `add_order` và `get_next_order` $\rightarrow$ Time $O(\log n_{\text{pri}})$ với đơn ưu tiên, $O(1)$ với đơn tiêu chuẩn.
+   - `generate_orders`, `save_orders_csv`, `load_orders_csv`: Time $O(N)$ (hoặc $O(L)$ dòng file), Space $O(N)$.
+
+---
+
+## 4. THIẾT KẾ CHƯƠNG TRÌNH & GIẢI THÍCH MÃ NGUỒN (`order_queue.py`)
+
+### 4.1. Cấu trúc thư mục liên quan
 ```text
 project-root/
 │
@@ -36,85 +64,26 @@ project-root/
 │   ├── test_orders_10.csv   # Bộ test 10 đơn hàng
 │   ├── test_orders_100.csv  # Bộ test 100 đơn hàng
 │   └── test_orders_1000.csv # Bộ test 1000 đơn hàng
-└── test.py                  # File chạy test kiểm thử
+└── test.py                  # File chạy test kiểm thử & benchmark
 ```
 
----
-
-## 4. CÔNG NGHỆ, PHƯƠNG PHÁP & SO SÁNH ĐÁNH GIÁ
-
-### 4.1. Các phương pháp được lựa chọn
-1. **FIFO Queue bằng Danh sách liên kết đơn (Singly Linked List with Head & Tail)**:
-   - Thêm vào đuôi (`tail`): $O(1)$.
-   - Lấy ra ở đầu (`head`): $O(1)$.
-   - Không bị giới hạn kích thước cố định như mảng tĩnh (Static Array).
-2. **Priority Queue bằng Binary Heap (Max-Heap / Min-Heap tự cài đặt)**:
-   - Thêm đơn hàng: $O(\log n)$.
-   - Lấy đơn có mức ưu tiên cao nhất: $O(\log n)$.
-   - Xem đơn ưu tiên nhất: $O(1)$.
-
-### 4.2. So sánh với các cấu trúc dữ liệu khác & Lý do không chọn
-| Cấu trúc dữ liệu | Thao tác Thêm (Insert) | Thao tác Lấy ra (Extract-Max/Min) | Lý do không chọn |
-| :--- | :--- | :--- | :--- |
-| **Mảng Python thông thường (`list.pop(0)`)** | $O(1)$ (`append`) | **$O(n)$** | Khi gọi `pop(0)`, Python phải dồn toàn bộ $n-1$ phần tử còn lại về phía trước. Với $100.000$ đơn hàng, hệ thống sẽ bị nghẽn nghiêm trọng. |
-| **Mảng có thứ tự (Sorted Array)** | **$O(n)$** | $O(1)$ | Mỗi khi chèn một đơn hàng mới phải tìm vị trí và dịch chuyển các phần tử phía sau, chi phí $O(n)$ quá lớn khi đơn hàng vào liên tục. |
-| **Thư viện có sẵn (`queue.Queue`, `heapq`)** | $O(\log n)$ | $O(\log n)$ | Vi phạm quy định không dùng thư viện ngoài của môn học. |
-| **Cây tìm kiếm nhị phân cân bằng (AVL / Red-Black Tree)** | $O(\log n)$ | $O(\log n)$ | Cài đặt cực kỳ phức tạp (phải xoay cây để cân bằng) trong khi chỉ cần tìm phần tử lớn nhất/nhỏ nhất thì Binary Heap đơn giản, tốn ít bộ nhớ và bộ đệm cache tốt hơn nhiều. |
+### 4.2. Giải thích chi tiết các lớp và hàm đã cài đặt
+- **Lớp `Order` & `QueueNode`**:
+  - `Order` lưu đủ 9 thuộc tính đơn hàng; nếu `value` không được cung cấp, tự gán mặc định `10 * priority_level` để phục vụ bài toán Knapsack ở Nhiệm vụ 06.
+  - `QueueNode` chứa `data` (`Order`) và `next`.
+- **Lớp `StandardOrderQueue`**: Quản lý bằng `head`, `tail`, `size`. Khi `dequeue` phần tử cuối cùng (`self.head is None`), cập nhật `self.tail = None` để tránh con trỏ treo.
+- **Lớp `PriorityOrderQueue`**: Cài đặt cây nhị phân trên mảng `self.heap` kèm biến `self.size` và hàm `_compare` so sánh đa tiêu chí.
+- **Lớp `OrderDispatcher`**: Bọc cả `express_queue` (`PriorityOrderQueue`) và `standard_queue` (`StandardOrderQueue`). Khi `add_order`, phân nhánh dựa vào `EXPRESS_THRESHOLD = 2` (tức cả đơn Hỏa tốc `3` và Nhanh `2` đều vào `express_queue`). Khi `get_next_order`, luôn kiểm tra và rút hết `express_queue` trước rồi mới rút `standard_queue`.
+- **Đọc/Ghi CSV & Sinh dữ liệu**:
+  - `load_orders_csv(filepath, graph=None)`: Đọc file CSV (`utf-8-sig`), tự bỏ qua dòng trống/comment `#` và dòng tiêu đề, gọi `_resolve_vertex` để chuyển cột `destination` và `pickup_location` từ số nguyên hoặc tên địa điểm (tra qua `graph.find_vertex_by_name`) thành ID đỉnh. Dòng bị lỗi định dạng được in cảnh báo và bỏ qua để không làm dừng chương trình.
+  - `save_orders_csv(orders, filepath)` & `generate_orders(n, num_vertices, seed, pickup)`: Hỗ trợ xuất và sinh dữ liệu đơn hàng ngẫu nhiên theo tỷ lệ 10% Hỏa tốc, 25% Nhanh, 65% Tiêu chuẩn.
 
 ---
 
-## 5. CÁC THUẬT TOÁN & CẤU TRÚC DỮ LIỆU CẦN CÀI ĐẶT
-1. **Lớp đối tượng Đơn hàng (`Order`)**:
-   - `order_id`: Mã đơn (ví dụ: `ORD_001`).
-   - `created_time`: Thời điểm tạo đơn.
-   - `priority_level`: Mức độ ưu tiên (Số nguyên, ví dụ: 3 = Hỏa tốc, 2 = Nhanh, 1 = Tiêu chuẩn).
-   - `delivery_deadline`: Hạn chót giao hàng (Timestamp).
-   - `weight`, `volume`: Khối lượng và kích thước.
-   - `destination`: Địa điểm giao hàng.
-2. **Hàng đợi FIFO (`StandardOrderQueue`)**:
-   - `enqueue(order)`: Thêm đơn vào cuối.
-   - `dequeue()`: Lấy đơn lâu nhất ra.
-3. **Hàng đợi Ưu tiên (`PriorityOrderQueue`)**:
-   - Tiêu chí ưu tiên: So sánh theo cặp `(priority_level DESC, created_time ASC)` (Ưu tiên hạng dịch vụ trước; nếu cùng hạng thì ai đến trước xử lý trước).
-   - Các thao tác: `push(order)`, `pop()`, `peek()`, `_sift_up()`, `_sift_down()`.
-
----
-
-## 6. CHI TIẾT THIẾT KẾ FILE VÀ CÁC HÀM TRONG `order_queue.py`
-
-### 6.1. Cấu trúc Node và Queue liên kết
-- `class QueueNode`:
-  - `data`: Lưu đối tượng `Order`.
-  - `next`: Con trỏ trỏ tới `QueueNode` tiếp theo.
-- `class StandardOrderQueue`:
-  - `__init__(self)`: `self.head = None`, `self.tail = None`, `self.size = 0`.
-  - `enqueue(self, order)`: Thêm đơn hàng vào đuôi danh sách. $O(1)$.
-  - `dequeue(self)`: Rút đơn hàng ở đầu danh sách. $O(1)$.
-  - `is_empty(self)`: $O(1)$.
-
-### 6.2. Cấu trúc Hàng đợi ưu tiên
-- `class PriorityOrderQueue`:
-  - `__init__(self)`: `self.heap = []`, `self.size = 0`.
-  - `push(self, order)`: Thêm đơn vào heap, kích hoạt sift-up. $O(\log n)$.
-  - `pop(self)`: Rút đơn có mức ưu tiên cao nhất ra khỏi heap, kích hoạt sift-down. $O(\log n)$.
-  - `peek(self)`: Trả về đơn ưu tiên nhất nhưng không xóa khỏi hàng đợi. $O(1)$.
-  - `_compare(self, order_a, order_b)`: Hàm so sánh đa tiêu chí (độ ưu tiên $\rightarrow$ thời gian chờ).
-
-### 6.3. Bộ điều phối hàng đợi tổng hợp
-- `class OrderDispatcher`:
-  - Quản lý đồng thời `express_queue` (Priority Queue) và `standard_queue` (FIFO Queue).
-  - `add_order(self, order)`: Đơn hỏa tốc tự động vào Priority Queue, đơn thường vào FIFO Queue.
-  - `get_next_order(self)`: Ưu tiên rút cạn các đơn hỏa tốc trước; khi hết đơn hỏa tốc mới rút đơn thường.
-
----
-
-## 7. KẾT QUẢ ĐẦU RA CẦN ĐẠT (DELIVERABLES)
-1. **Mã nguồn `order_queue.py`**:
-   - Cài đặt đầy đủ, độc lập, không dùng thư viện ngoài.
-   - Chạy thử nghiệm mô phỏng phát sinh ngẫu nhiên 10.000 đơn và rút ra đúng thứ tự ưu tiên.
-2. **Kiểm thử hiệu năng (Benchmarking)**:
-   - Đo thời gian xử lý khi so sánh `list.pop(0)` của Python với `CustomQueue.dequeue()`.
-   - Lập bảng số liệu chứng minh tốc độ vượt trội $O(1)$ so với $O(n)$.
-3. **Báo cáo LaTeX**:
-   - Trình bày cấu trúc mảng của Binary Heap và thuật toán sàng (Sift/Heapify).
-   - Biểu đồ thời gian thực thi giữa các phương pháp.
+## 5. KIỂM THỬ THỰC TẾ & ĐÁNH GIÁ CHO BÁO CÁO
+- **Unit test có sẵn (`order_queue.run_tests()`)**: Kiểm tra FIFO 100 đơn và kiểm tra `OrderDispatcher` với 5.000 đơn ngẫu nhiên đảm bảo thứ tự ưu tiên chặt chẽ. Kết quả xác nhận: `order_queue: ĐẠT`.
+- **Kết quả chạy thực tế trên bộ dữ liệu CSV đã tạo (`testcases/`)**:
+  - `test_orders_10.csv` (10 đơn): nạp và rút hết trong `6.79 ms`, đơn đầu tiên rút ra là `ORD003` (`priority_level = 3`).
+  - `test_orders_100.csv` (100 đơn): `0.37 ms`, đơn đầu tiên `ORD0003` (`priority_level = 3`).
+  - `test_orders_1000.csv` (1000 đơn): `2.62 ms`, đơn đầu tiên `ORD0003` (`priority_level = 3`).
+- **Benchmark trong `test.py` (`bench_order_queue`)**: So sánh `PriorityOrderQueue` vs quét mảng (tới $n = 100.000$) và `StandardOrderQueue` vs `list.pop(0)` (tới $n = 100.000$), xuất ra `results/bench_priority_queue.csv/.png` và `results/bench_fifo.csv/.png`. Nhóm chạy `python test.py` để lấy số liệu cho Mục 2.3 của báo cáo.

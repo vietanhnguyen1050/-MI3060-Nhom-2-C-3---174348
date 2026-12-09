@@ -12,7 +12,7 @@ Tìm đường thuật toán Dijkstra
 7. Tra cứu và theo dõi trạng thái đơn: bảng băm theo mã đơn; danh sách liên kết lưu lịch sử trạng thái.
 
 Yêu cầu chung:
-● Tự cài đặt các cấu trúc dữ liệu chính, không dùng thư viện sẵn có cũng như các thuật toán sắp xếp, tìm kiếm, … 
+● Tự cài đặt các cấu trúc dữ liệu chính, không dùng thư viện sẵn có cũng như các thuật toán sắp xếp, tìm kiếm,… 
 ● Phân tích độ phức tạp của các thao tác chính và giải thích lý do chọn cấu trúc đó. 
 ● Đọc/ghi dữ liệu từ file hoặc CSDL và có bộ dữ liệu kiểm thử đủ lớn để so sánh hiệu năng.
 Task: Báo cáo Latex, code thuật toán bằng ngôn ngữ Python

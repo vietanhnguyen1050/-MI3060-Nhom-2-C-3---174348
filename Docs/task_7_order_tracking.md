@@ -1,27 +1,66 @@
-# NHIỆM VỤ 07: TRA CỨU VÀ THEO DÕI TRẠNG THÁI ĐƠN HÀNG (ORDER TRACKING & AUDIT LOG)
+# NHIỆM VỤ 07: TRA CỨU VÀ THEO DÕI TRẠNG THÁI ĐƠN HÀNG (`order_tracking.py`)
 
 ---
 
-## 1. TỔNG QUAN NHIỆM VỤ (OVERVIEW)
-- **Mục tiêu**: Xây dựng hệ thống lưu trữ, tra cứu thông tin đơn hàng tức thời dựa vào mã đơn (Order ID), đồng thời ghi vết toàn bộ lịch sử thay đổi trạng thái của đơn hàng theo dòng thời gian (từ lúc tạo đơn, gán tài xế, bốc dỡ lên xe, đang giao, cho đến khi hoàn tất hoặc thất bại).
-- **Yêu cầu cốt lõi**:
-  - Tự cài đặt hai cấu trúc dữ liệu cốt lõi từ đầu (không dùng cấu trúc dựng sẵn):
-    1. **Bảng băm (Hash Table)**: Tra cứu nhanh đơn hàng theo khóa `order_id` với thời gian kỳ vọng $O(1)$. Tự cài đặt hàm băm (Hash function) và cơ chế giải quyết xung đột (Collision resolution: Chaining hoặc Open Addressing).
-    2. **Danh sách liên kết (Linked List)**: Lưu chuỗi lịch sử trạng thái của từng đơn hàng theo thứ tự thời gian tuyến tính.
-  - Phân tích chi tiết hệ số tải (Load factor), chi phí tái băm (Rehashing) và hiệu quả truy xuất.
+## 1. VỊ TRÍ TRONG BÁO CÁO & PHẠM VI TRIỂN KHAI
+- **Vị trí trong `BC_Nhom_2.tex`**:
+  - **Mục 2.1 (Xây dựng thuật toán)**: Bảng băm giải quyết va chạm bằng nối kết (Separate Chaining), hàm băm đa thức Horner, tái băm động (Rehashing), và danh sách liên kết lưu lịch sử trạng thái.
+  - **Mục 2.2 (Thiết kế chương trình)**: Cài đặt `StatusHistory`, `CustomHashTable`, `TrackedOrder`, `OrderTrackingSystem` và quy tắc chuyển trạng thái hợp lệ.
+  - **Mục 2.3 (Kết quả thử nghiệm)**: Kết quả benchmark `bench_hash` (tốc độ tra cứu vs tìm kiếm tuyến tính, hệ số tải $\alpha$, phân bố va chạm histogram).
+- **Trạng thái**: **Đã triển khai hoàn chỉnh** và tích hợp xuyên suốt vòng đời đơn hàng trong `main.py`.
 
 ---
 
-## 2. VAI TRÒ TRONG DỰ ÁN VÀ BÁO CÁO CHUNG
-- **"Cơ sở dữ liệu tại chỗ" (In-Memory Database & Audit Trail)**: Tất cả các module khác trong hệ thống (`order_queue.py`, `shipper_assign.py`, `truck_loading.py`) đều tương tác với module này để cập nhật trạng thái đơn hàng khi quy trình chuyển bước.
-- **Trải nghiệm người dùng cuối (Customer & Admin View)**: Cho phép khách hàng hoặc nhân viên tổng đài tra cứu ngay lập tức: "Đơn hàng của tôi đang ở đâu, shipper nào phụ trách, lúc 09:30 đang ở trạng thái nào?".
-- **Trong báo cáo LaTeX**:
-  - Trình bày tại Chương 2 (Cấu trúc bảng băm và danh sách liên kết).
-  - Phân tích toán học về hàm băm đồng đều (Uniform Hashing), xác suất đụng độ và độ phức tạp trung bình $O(1)$ so với $O(n)$ của tìm kiếm tuần tự hoặc $O(\log n)$ của tìm kiếm nhị phân.
+## 2. PHÂN TÍCH BÀI TOÁN & LỰA CHỌN CẤU TRÚC DỮ LIỆU
+
+### 2.1. Yêu cầu bài toán
+- **Đầu vào**: Mã đơn hàng `order_id` (chuỗi ký tự, ví dụ `ORD_00001`), thông tin khách hàng/đơn hàng và chuỗi các sự kiện cập nhật trạng thái kèm thời gian, ghi chú, người thực hiện.
+- **Đầu ra**:
+  - Tra cứu tức thời thông tin đơn hàng theo `order_id` với chi phí kỳ vọng $O(1)$.
+  - Lưu trữ toàn bộ lịch sử chuyển trạng thái theo đúng trình tự thời gian và ngăn chuyển trạng thái sai luồng.
+
+### 2.2. Cấu trúc dữ liệu được chọn
+1. **`CustomHashTable` (Separate Chaining + Rehashing)**: Mảng `buckets` chứa đầu các danh sách liên kết `HashNode`.
+2. **`StatusHistory` (Danh sách liên kết đơn có `head` và `tail`)**: Thêm sự kiện mới vào đuôi trong $O(1)$ mà vẫn giữ nguyên thứ tự thời gian từ cũ đến mới.
+
+| Cấu trúc tra cứu | Tra cứu theo `order_id` | Thêm đơn mới | Lý do lựa chọn / không chọn |
+| :--- | :--- | :--- | :--- |
+| **Bảng băm Separate Chaining (Đã chọn)** | $O(1)$ kỳ vọng | $O(1)$ khấu hao | Tra cứu nhanh nhất theo khóa đẳng thức, dễ cài đặt xóa (`remove`) và thống kê phân bố chuỗi va chạm. |
+| Mảng / Danh sách tuyến tính | $O(N)$ | $O(1)$ | Phải quét tuyến tính khi tra cứu, rất chậm khi số đơn lên tới hàng chục nghìn. |
+| Cây tìm kiếm nhị phân (BST/AVL) | $O(\log N)$ | $O(\log N)$ | Chậm hơn $O(1)$ và phức tạp cân bằng cây không cần thiết khi chỉ cần tra cứu theo mã đơn. |
+| Kiểu `dict` có sẵn của Python | $O(1)$ | $O(1)$ | Không dùng làm cấu trúc tra cứu chính theo yêu cầu tự cài đặt của học phần. |
 
 ---
 
-## 3. CẤU TRÚC THƯ MỤC VÀ LIÊN KẾT FILE
+## 3. THUẬT TOÁN ĐỀ XUẤT & ĐỘ PHỨC TẠP
+
+### 3.1. Hàm băm đa thức theo quy tắc Horner (`_hash_code`)
+Với `HASH_P = 131` và `HASH_MOD = 2^61 - 1` (`2305843009213693951`):
+$$h = (h \times 131 + \text{ord}(c)) \bmod (2^{61} - 1)$$
+Chỉ số ô trong bảng là `h % capacity`. Việc giữ `hash_code` lưu sẵn trong từng `HashNode` giúp khi mở rộng bảng (`_resize`) không cần tính lại hàm băm từ chuỗi khóa.
+
+### 3.2. Tái băm động (Dynamic Rehashing)
+Khi hệ số tải $\alpha = \frac{\text{size}}{\text{capacity}} \ge 0.75$ (`max_load = 0.75`), gọi `_resize(capacity * 2)`: tạo mảng `buckets` mới kích thước gấp đôi và nối lại toàn bộ `HashNode` hiện có vào vị trí `node.hash_code % new_capacity`.
+
+### 3.3. Kiểm soát luồng trạng thái (`STATUS_FLOW`)
+Chuỗi trạng thái chuẩn theo thứ tự tăng dần:
+`CREATED` (0) $\rightarrow$ `QUEUED` (1) $\rightarrow$ `ASSIGNED` (2) $\rightarrow$ `LOADED` (3) $\rightarrow$ `IN_TRANSIT` (4) $\rightarrow$ `DELIVERED` (5) | `FAILED` (6).
+- Chỉ cho phép chuyển tiến (`new_rank > cur_rank`).
+- Đơn đã ở `DELIVERED` hoặc `FAILED` (`cur_rank >= 5`) không thể cập nhật tiếp.
+
+### 3.4. Độ phức tạp
+- `CustomHashTable`:
+  - `_hash_code` / `_hash`: Time $O(L)$ với $L$ là độ dài chuỗi `order_id`.
+  - `put`: Time $O(1)$ kỳ vọng (khấu hao qua các lần `_resize`), $O(N)$ trường hợp xấu nhất; Space $O(1)$ mỗi phần tử.
+  - `get` / `contains` / `remove`: Time $O(1)$ kỳ vọng, $O(N)$ trường hợp xấu nhất.
+  - `_resize`: Time $O(N)$, xảy ra sau mỗi lần số phần tử tăng gấp đôi nên chi phí khấu hao vào `put` vẫn là $O(1)$.
+- `StatusHistory`: `append_status` và `current_status` $\rightarrow$ Time $O(1)$; `get_full_history` $\rightarrow$ Time $O(K)$ với $K$ là số mốc trạng thái của đơn.
+
+---
+
+## 4. THIẾT KẾ CHƯƠNG TRÌNH & GIẢI THÍCH MÃ NGUỒN (`order_tracking.py`)
+
+### 4.1. Cấu trúc thư mục liên quan
 ```text
 project-root/
 │
@@ -31,85 +70,24 @@ project-root/
 │   ├── task_7_order_tracking.md
 │   └── testing/
 │       └── 07_order_tracking.md
-└── test.py                  # File chạy test kiểm thử
+└── test.py                  # File chạy test kiểm thử & benchmark
 ```
 
----
-
-## 4. CÔNG NGHỆ, PHƯƠNG PHÁP & SO SÁNH ĐÁNH GIÁ
-
-### 4.1. Các phương pháp được lựa chọn
-1. **Bảng băm giải quyết xung đột bằng phương pháp nối kết (Separate Chaining)**:
-   - Sử dụng một mảng kích thước $M$ gồm các danh sách liên kết (Buckets).
-   - Hàm băm: Đổi chuỗi ký tự `order_id` thành số nguyên thông qua thuật toán đa thức (Polynomial Rolling Hash: $hash = \sum s[i] \cdot p^i \pmod M$) rồi lấy phần dư với kích thước bảng $M$.
-   - Tự động co giãn (Dynamic Resizing / Rehashing) khi hệ số tải $\alpha = \frac{N}{M} \ge 0.75$.
-   - Chi phí tra cứu trung bình: $O(1)$.
-2. **Lịch sử trạng thái bằng Danh sách liên kết đơn (Singly Linked List with Tail Pointer)**:
-   - Mỗi đơn hàng sở hữu một danh sách các mốc sự kiện (`StatusEventNode`).
-   - Thêm trạng thái mới vào cuối: $O(1)$ nhờ con trỏ `tail`.
-   - Giữ nguyên thứ tự thời gian bất biến (Immutable timeline).
-
-### 4.2. So sánh với các phương pháp khác & Lý do không chọn
-| Cấu trúc dữ liệu | Tra cứu theo ID | Thêm bản ghi mới | Lưu chuỗi sự kiện | Lý do không chọn |
-| :--- | :--- | :--- | :--- | :--- |
-| **Mảng / Danh sách tuyến tính** | $O(N)$ | $O(1)$ | Khá tốt | Tra cứu quá chậm. Khi có 1 triệu đơn hàng, mỗi lần khách hàng kiểm tra mã vận đơn phải quét qua hàng trăm nghìn phần tử. |
-| **Cây tìm kiếm nhị phân (BST / AVL)** | $O(\log N)$ | $O(\log N)$ | Trung bình | $O(\log N)$ vẫn chậm hơn $O(1)$ của Bảng băm; thao tác cân bằng cây phức tạp không cần thiết khi chỉ tra cứu theo khóa đẳng thức (`key == target`). |
-| **Bảng băm dò tuyến tính (Linear Probing)** | $O(1)$ | $O(1)$ | Không lưu chuỗi sự kiện | Dễ bị hiện tượng gom cụm chính (Primary Clustering); khi xóa đơn hàng phải đánh dấu lười (Tombstone) rất phức tạp. Separate Chaining trong sáng và dễ mở rộng hơn. |
-| **Kiểu `dict` sẵn có của Python** | $O(1)$ | $O(1)$ | - | Vi phạm yêu cầu bắt buộc: tự cài đặt các cấu trúc dữ liệu chính, không dùng thư viện sẵn có của đề cương. |
+### 4.2. Giải thích chi tiết các lớp và hàm đã cài đặt
+- **Lớp `StatusNode` & `StatusHistory`**:
+  - Mỗi `StatusNode` ghi nhận `(timestamp, status, note, updated_by)` và con trỏ `next`.
+  - `StatusHistory` giữ `head`, `tail`, `size`. `current_status()` chỉ cần đọc `self.tail.status` trong $O(1)$; `get_full_history()` duyệt từ `head` tới `tail` để xuất danh sách sự kiện theo đúng dòng thời gian.
+- **Lớp `HashNode` & `CustomHashTable`**:
+  - `put(key, value)`: Nếu `key` đã tồn tại trong chuỗi liên kết tại `buckets[idx]`, ghi đè `node.value` và trả về `False`; nếu chưa có, chèn `HashNode` mới vào **đầu** chuỗi tại `buckets[idx]`, tăng `size` và kiểm tra ngưỡng `max_load = 0.75` để `_resize`.
+  - `bucket_stats()`: Thống kê các chỉ số thực nghiệm (`size`, `capacity`, `load_factor`, `buckets_used`, `collisions`, `longest_chain`, `avg_chain_nonempty`, `histogram`, `resizes`) phục vụ đánh giá chất lượng hàm băm trong báo cáo.
+- **Lớp `TrackedOrder` & `OrderTrackingSystem`**:
+  - `create_order(order_id, ...)`: Kiểm tra trùng khóa qua `table.contains(order_id)`, khởi tạo `TrackedOrder` với mốc `CREATED` đầu tiên rồi lưu vào `CustomHashTable`.
+  - `update_order_status(...)`: Tra cứu $O(1)$ qua `table.get(order_id)`, kiểm tra thứ tự hợp lệ bằng `_status_rank`, cập nhật `shipper_id` (nếu có) và nối mốc trạng thái mới vào `history`.
+  - `print_timeline(order_id)` & `count_by_status()`: In dòng thời gian của đơn hàng trên terminal và đếm tổng số đơn đang ở từng trạng thái dựa trên trạng thái hiện tại.
 
 ---
 
-## 5. CÁC THUẬT TOÁN & CẤU TRÚC DỮ LIỆU CẦN CÀI ĐẶT
-1. **Hàm băm chuỗi (Polynomial Hash Function)**:
-   - Chuyển chuỗi `order_id` (ví dụ `"ORD_98124"`) thành chỉ số bucket an toàn, phân bố đồng đều, tránh đụng độ.
-2. **Cơ chế Rehashing tự động**:
-   - Khi số phần tử vượt ngưỡng $0.75 \times M$, nhân đôi kích thước mảng ($M' = 2M$) và phân phối lại toàn bộ các phần tử.
-3. **Cấu trúc Lịch sử sự kiện (`StatusHistoryLinkedList`)**:
-   - Lưu trữ các sự kiện gồm: `(timestamp, status, note, updated_by)`.
-   - Các trạng thái tiêu chuẩn: `CREATED` $\rightarrow$ `QUEUED` $\rightarrow$ `ASSIGNED` $\rightarrow$ `LOADED` $\rightarrow$ `IN_TRANSIT` $\rightarrow$ `DELIVERED` / `FAILED`.
-
----
-
-## 6. CHI TIẾT THIẾT KẾ FILE VÀ CÁC HÀM TRONG `order_tracking.py`
-
-### 6.1. Cấu trúc lưu vết lịch sử
-- `class StatusNode`:
-  - `timestamp`: Thời điểm ghi nhận.
-  - `status`: Tên trạng thái.
-  - `note`: Ghi chú kèm theo (ví dụ: "Đã giao cho tài xế Nguyễn Văn A").
-  - `next`: Con trỏ tới trạng thái kế tiếp.
-- `class StatusHistory`:
-  - `append_status(status, note)`: Thêm một trạng thái mới vào đuôi danh sách. $O(1)$.
-  - `get_full_history()`: Duyệt từ đầu đến cuối trả về toàn bộ dòng thời gian của đơn hàng. $O(K)$ với $K$ là số lần đổi trạng thái.
-
-### 6.2. Cấu trúc Bảng băm tự cài đặt
-- `class HashNode`:
-  - `key`: Mã đơn (`order_id`).
-  - `value`: Đối tượng Đơn hàng (`Order` chứa thông tin chi tiết và `StatusHistory`).
-  - `next`: Con trỏ liên kết xử lý va chạm (Chaining).
-- `class CustomHashTable`:
-  - `__init__(self, initial_capacity=16)`: Khởi tạo mảng buckets với dung lượng ban đầu.
-  - `_hash(self, key)`: Tính toán chỉ số băm: `index = hash_code % capacity`. $O(L)$ với $L$ là độ dài chuỗi khóa.
-  - `put(self, key, value)`: Thêm hoặc cập nhật đơn hàng theo khóa. $O(1)$ kỳ vọng.
-  - `get(self, key)`: Tra cứu đơn hàng theo khóa. $O(1)$ kỳ vọng, $O(N)$ trường hợp xấu nhất nếu tất cả va chạm vào 1 ô.
-  - `remove(self, key)`: Xóa đơn hàng khỏi bảng băm. $O(1)$ kỳ vọng.
-  - `_resize(self, new_capacity)`: Tự động dời mảng và tái băm khi hệ số tải vượt ngưỡng. $O(N)$.
-
-### 6.3. API Quản lý theo dõi đơn hàng
-- `class OrderTrackingSystem`:
-  - `create_order(order_id, customer_info, ...)`: Tạo mới và lưu vào bảng băm.
-  - `update_order_status(order_id, new_status, note)`: Tra cứu đơn $O(1)$ rồi thêm trạng thái vào danh sách liên kết $O(1)$.
-  - `track_order(order_id)`: Trả về trạng thái hiện tại và toàn bộ lịch sử di chuyển của đơn hàng.
-
----
-
-## 7. KẾT QUẢ ĐẦU RA CẦN ĐẠT (DELIVERABLES)
-1. **Mã nguồn `order_tracking.py`**:
-   - Cài đặt hoàn chỉnh Bảng băm và Danh sách liên kết không dùng thư viện ngoài.
-   - Hàm in lịch sử trạng thái trực quan dạng Timeline console.
-2. **Kiểm thử và đánh giá hiệu năng**:
-   - Thử nghiệm băm với $100.000$ mã đơn ngẫu nhiên: thống kê số lượng va chạm (Collisions) ở mỗi bucket để chứng minh tính phân bố đều của hàm băm.
-   - So sánh thời gian tìm kiếm giữa `CustomHashTable` và mảng duyệt tuyến tính.
-3. **Báo cáo LaTeX**:
-   - Phân tích toán học về va chạm băm và hệ số tải $\alpha$.
-   - Sơ đồ trực quan cấu trúc dữ liệu kết hợp giữa Bảng băm và Danh sách liên kết.
+## 5. KIỂM THỬ THỰC TẾ & ĐÁNH GIÁ CHO BÁO CÁO
+- **Kiểm thử đúng đắn (`order_tracking.run_tests()`)**: Kiểm tra chuỗi `put`/`get`/`remove`/cập nhật đè và `_resize` trên 500 khóa, kiểm tra luồng chuyển trạng thái hợp lệ và chặn chuyển lùi/chuyển sau khi kết thúc, và đếm trạng thái theo `STATUS_FLOW`.
+- **Kết quả thực tế đã xác nhận** (`python test.py --no-bench`): `order_tracking: ĐẠT`.
+- **Benchmark trong `test.py` (`bench_hash`)**: Đo thời gian chèn và tra cứu 200 khóa ngẫu nhiên so với tìm kiếm tuyến tính với $N \in \{1.000, 10.000, 100.000\}$, đồng thời ghi thống kê `load_factor`, `longest_chain`, `collisions` và `histogram` vào `results/bench_hash.csv`, `results/hash_histogram.csv` và `results/bench_hash.png`. Nhóm chạy `python test.py` để lấy số liệu thực tế đưa vào Mục 2.3 của báo cáo.
