@@ -1,0 +1,29 @@
+# Ban do giao hang nho (7 dinh, co huong - hon hop duong 1 chieu va 2 chieu)
+# Dinh dang:
+#   DIRECTED 1                (1 = co huong)
+#   V <id> <ten_dia_diem>
+#   E <u> <v> <trong_so_km> <ten_duong>
+DIRECTED 1
+V 0 Kho_trung_tam
+V 1 Nga_tu_Bach_Khoa
+V 2 Pho_Dai_Co_Viet
+V 3 Cho_Mo
+V 4 Nga_tu_Vong
+V 5 Benh_vien_Bach_Mai
+V 6 Cong_vien_Thong_Nhat
+E 0 1 1.2 Duong_Giai_Phong
+E 1 0 1.2 Duong_Giai_Phong
+E 0 2 2.5 Duong_Le_Thanh_Nghi
+E 1 2 1.0 Pho_Ta_Quang_Buu
+E 1 3 1.8 Pho_Bach_Mai
+E 3 1 1.8 Pho_Bach_Mai
+E 2 4 1.5 Pho_Dai_La
+E 3 4 2.0 Pho_Truong_Dinh
+E 4 3 2.0 Pho_Truong_Dinh
+E 3 5 1.4 Pho_Phuong_Mai
+E 4 5 0.9 Duong_Giai_Phong
+E 5 4 0.9 Duong_Giai_Phong
+E 4 6 2.2 Pho_Tran_Nhan_Tong
+E 5 6 1.7 Pho_Le_Duan
+E 6 4 2.2 Pho_Tran_Nhan_Tong
+E 2 0 2.5 Duong_Le_Thanh_Nghi
