@@ -24,7 +24,6 @@ Tính đúng đắn: do w >= 0, khi u được rút ra khỏi heap thì dist[u] 
 
 INF = float("inf")
 
-
 class CustomMinHeap:
     """Min-Heap nhị phân lưu các cặp (priority, item) trong mảng.
 
