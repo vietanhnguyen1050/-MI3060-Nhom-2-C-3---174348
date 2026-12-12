@@ -302,8 +302,11 @@ def load_orders_csv(filepath, graph=None):
         except (ValueError, IndexError) as ex:
             print("  [cảnh báo] bỏ qua dòng %d: %s" % (lineno + 1, ex))
     return orders
-    # Phân tích độ phức tạp: đọc toàn bộ file và tách dòng O(L) với L là số dòng; mỗi dòng split(',') và tạo Order mất O(1).
-    # Kết luận: Time O(L), Space O(L) để lưu danh sách lines và orders.
+    """
+    Phân tích độ phức tạp: đọc toàn bộ file và tách dòng O(L) với L là số dòng; 
+    mỗi dòng split(',') và tạo Order mất O(1).
+    Kết luận: Time O(L), Space O(L) để lưu danh sách lines và orders.
+    """
 
 
 def run_tests(verbose=True):
