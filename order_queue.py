@@ -100,7 +100,7 @@ class PriorityOrderQueue:
         self.heap = []
         self.size = 0
 
-    def _compare(self, order_a, order_b):  # So sánh xem đơn a có được giao trước đơn b không
+    def _compare(self, order_a, order_b):  #So sánh xem đơn a có được giao trước đơn b không
         if order_a.priority_level != order_b.priority_level:
             return order_a.priority_level > order_b.priority_level
         if order_a.created_time != order_b.created_time:
@@ -116,8 +116,11 @@ class PriorityOrderQueue:
                 i = parent
             else:
                 break
-        # Phân tích độ phức tạp: mỗi bước nhảy lên cha chia đôi chỉ số (i // 2), tối đa h = floor(log2(n)) bước; mỗi bước _compare O(1).
-        # Kết luận: Time O(log n), Space O(1).
+        """ 
+        Phân tích độ phức tạp: mỗi bước nhảy lên cha chia đôi chỉ số (i // 2), 
+        tối đa h = floor(log2(n)) bước; mỗi bước _compare O(1).
+        Kết luận: Time O(log n), Space O(1).
+        """
 
     def _sift_down(self, i):
         heap = self.heap
@@ -134,17 +137,24 @@ class PriorityOrderQueue:
                 break
             heap[i], heap[best] = heap[best], heap[i]
             i = best
-        # Phân tích độ phức tạp: mỗi bước đi xuống con trái/phải, tối đa bằng chiều cao cây heap h = floor(log2(n)); mỗi bước so sánh và hoán đổi O(1).
-        # Kết luận: Time O(log n), Space O(1).
+        """ 
+        Phân tích độ phức tạp: mỗi bước đi xuống con trái/phải, tối đa bằng chiều cao 
+        cây heap h = floor(log2(n)); mỗi bước so sánh và hoán đổi O(1).
+        Kết luận: Time O(log n), Space O(1).
+        """
 
     def push(self, order):
         self.heap.append(order)
         self.size += 1
-        # Phân tích độ phức tạp: tạo node O(1), cập nhật con trỏ head/tail và size đều là O(1).
-        # Kết luận: Time O(1), Space O(1) cho mỗi lần thêm.
+        """
+        Phân tích độ phức tạp: tạo node O(1), cập nhật con trỏ head/tail và size đều là O(1).
+        Kết luận: Time O(1), Space O(1) cho mỗi lần thêm.
+        """
         self._sift_up(self.size - 1)
-        # Phân tích độ phức tạp: append cuối mảng O(1) trung bình, gọi _sift_up mất O(log n).
-        # Kết luận: Time O(log n), Space O(1) phụ trợ.
+        """
+        Phân tích độ phức tạp: append cuối mảng O(1) trung bình, gọi _sift_up mất O(log n).
+        Kết luận: Time O(log n), Space O(1) phụ trợ.
+        """
 
     def pop(self):
         if self.is_empty():
