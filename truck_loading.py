@@ -18,12 +18,10 @@ làm tròn LÊN để không bao giờ chở quá tải.
 
 INF = float("inf")
 
-
 class StackNode:
     def __init__(self, data):
         self.data = data   # kiện hàng / đơn hàng
         self.next = None   # phần tử bên dưới trong ngăn xếp
-
 
 class CustomStack:
     """Ngăn xếp LIFO bằng danh sách liên kết đơn."""
