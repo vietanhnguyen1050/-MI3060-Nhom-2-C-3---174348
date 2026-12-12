@@ -110,9 +110,10 @@ def _units(weight, scale):
 
 # ---------------------------------------------------------------- Knapsack
 def knapsack_01(orders, max_capacity, scale=10):
-    """Cái túi 0/1 bằng quy hoạch động có truy vết.
-
-    Trả về (selected_orders, total_value, total_weight). Thời gian O(N * W), W = max_capacity * scale.
+    """
+    Cái túi 0/1 bằng quy hoạch động có truy vết.
+    Trả về (selected_orders, total_value, total_weight). 
+    Thời gian O(N * W), W = max_capacity * scale.
     """
     n = len(orders)
     W = _units(max_capacity, scale) if max_capacity > 0 else 0
@@ -141,7 +142,7 @@ def knapsack_01(orders, max_capacity, scale=10):
             chosen.append(orders[i])
             w -= wi[i]
     selected = []
-    for i in range(len(chosen) - 1, -1, -1):      # đảo về thứ tự ban đầu
+    for i in range(len(chosen) - 1, -1, -1): # đảo về thứ tự ban đầu
         selected.append(chosen[i])
     total_value = 0
     total_weight = 0
@@ -152,7 +153,10 @@ def knapsack_01(orders, max_capacity, scale=10):
 
 
 def knapsack_greedy(orders, max_capacity):
-    """Tham lam theo value/weight giảm dần. O(N log N). Không đảm bảo tối ưu với bài 0/1."""
+    """
+    Tham lam theo value/weight giảm dần. O(N log N). 
+    Không đảm bảo tối ưu với bài 0/1.
+    """
     ranked = _merge_sort(orders, lambda o: o.value / o.weight if o.weight > 0 else INF,
                          descending=True)
     selected = []
@@ -167,7 +171,10 @@ def knapsack_greedy(orders, max_capacity):
 
 
 def knapsack_brute_force(orders, max_capacity, scale=10):
-    """Vét cạn 2^N tập con (dùng số nguyên như DP để so sánh công bằng). Chỉ cho N <= ~20."""
+    """
+    Vét cạn 2^N tập con (dùng số nguyên như DP để so sánh công bằng). 
+    Chỉ cho N <= ~20.
+    """
     n = len(orders)
     W = _units(max_capacity, scale) if max_capacity > 0 else 0
     wi = [_units(o.weight, scale) for o in orders]
@@ -188,8 +195,8 @@ def knapsack_brute_force(orders, max_capacity, scale=10):
 
 # ---------------------------------------------------------------- xếp / dỡ
 def order_orders_by_route(selected_orders, route_vertices):
-    """Sắp các đơn theo thứ tự ghé thăm của lộ trình (đơn cùng điểm giao đứng liền nhau).
-
+    """
+    Sắp các đơn theo thứ tự ghé thăm của lộ trình (đơn cùng điểm giao đứng liền nhau).
     route_vertices: các đỉnh điểm giao theo thứ tự ghé (không gồm kho). O(R * K).
     """
     ordered = []
@@ -201,8 +208,8 @@ def order_orders_by_route(selected_orders, route_vertices):
 
 
 def load_truck(truck_stack, ordered_stops):
-    """Đẩy hàng vào thùng theo thứ tự NGƯỢC lộ trình: push(D_k) ... push(D_1).
-
+    """
+    Đẩy hàng vào thùng theo thứ tự NGƯỢC lộ trình: push(D_k) ... push(D_1).
     ordered_stops = [D_1, ..., D_k] theo thứ tự giao. Sau khi xếp, D_1 nằm ở đỉnh ngăn xếp.
     """
     for i in range(len(ordered_stops) - 1, -1, -1):
