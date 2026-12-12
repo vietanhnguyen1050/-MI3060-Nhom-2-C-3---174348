@@ -18,12 +18,13 @@ from shortest_path import dijkstra, reconstruct_path
 
 INF = float("inf")
 
-
 def build_cost_matrix(graph, delivery_points, keep_paths=False):
-    """matrix[i][j] = khoảng cách ngắn nhất thực tế từ điểm i tới điểm j.
-
-    delivery_points[0] thường là kho. Chạy Dijkstra từ mỗi điểm: (N+1) * O((V+E) log V).
-    keep_paths=True: trả thêm danh sách `previous` của từng lần chạy để dựng đường đi chi tiết.
+    """
+    matrix[i][j] = khoảng cách ngắn nhất thực tế từ điểm i tới điểm j.
+    delivery_points[0] thường là kho. 
+    Chạy Dijkstra từ mỗi điểm: (N+1) * O((V+E) log V).
+    keep_paths=True: trả thêm danh sách `previous` của 
+    từng lần chạy để dựng đường đi chi tiết.
     """
     m = len(delivery_points)
     matrix = []
@@ -49,9 +50,10 @@ def route_cost(cost_matrix, route):
 
 
 def tsp_nearest_neighbor(cost_matrix, start_index=0, return_to_start=True):
-    """Tham lam: từ điểm hiện tại đi tới điểm chưa thăm gần nhất. O(N^2).
-
-    Trả về (route, total_cost); route gồm cả điểm đầu (và điểm đầu lặp lại ở cuối nếu khép kín).
+    """
+    Tham lam: từ điểm hiện tại đi tới điểm chưa thăm gần nhất. O(N^2).
+    Trả về (route, total_cost); route gồm cả điểm đầu 
+    (và điểm đầu lặp lại ở cuối nếu khép kín).
     Trả về ([], INF) nếu có điểm không thể tới.
     """
     n = len(cost_matrix)
@@ -83,8 +85,8 @@ def tsp_nearest_neighbor(cost_matrix, start_index=0, return_to_start=True):
 
 
 def tsp_dynamic_programming(cost_matrix, start_index=0, return_to_start=True):
-    """Held-Karp bitmask DP: nghiệm tối ưu. Trả về (optimal_route, min_cost).
-
+    """
+    Held-Karp bitmask DP: nghiệm tối ưu. Trả về (optimal_route, min_cost).
     Chỉ nên dùng khi số điểm giao N <= ~15 (bảng 2^N * N phần tử).
     """
     n = len(cost_matrix)
@@ -165,8 +167,8 @@ class RoutePlan:
 
 def plan_multi_stop_route(graph, warehouse, customer_stops, return_to_warehouse=True,
                           exact_limit=12, method="auto"):
-    """Lập lộ trình giao nhiều điểm.
-
+    """
+    Lập lộ trình giao nhiều điểm.
     method: "auto" (N <= exact_limit -> DP, ngược lại tham lam), "dp" hoặc "greedy".
     Điểm giao trùng nhau hoặc trùng kho được gộp thành một điểm dừng.
     Trả về RoutePlan; total_cost = INF và đường đi rỗng nếu có điểm không tới được.
@@ -238,7 +240,10 @@ def brute_force_tsp(cost_matrix, start_index=0, return_to_start=True):
     return route, best[0]
 
 def run_tests(verbose=True):
-    """Kiểm thử TSP: DP khớp vét cạn, tham lam không tốt hơn DP, wrapper chọn đúng thuật toán."""
+    """
+    Kiểm thử TSP: DP khớp vét cạn, tham lam không tốt hơn DP, 
+    wrapper chọn đúng thuật toán.
+    """
     import random
     from graph import build_small_map, generate_grid_map
     ok = True
