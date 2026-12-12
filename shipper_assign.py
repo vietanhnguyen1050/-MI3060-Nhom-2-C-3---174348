@@ -94,7 +94,10 @@ def _build_marker(graph, shippers_list):
 
 
 def _path_to_pickup(parent, shipper_loc, pickup):
-    """Đường từ vị trí shipper tới điểm lấy hàng, đi theo con trỏ parent (đã hướng về pickup)."""
+    """
+    Đường từ vị trí shipper tới điểm lấy hàng, 
+    đi theo con trỏ parent (đã hướng về pickup).
+    """
     path = [shipper_loc]
     cur = shipper_loc
     while cur != pickup:
@@ -105,9 +108,10 @@ def _path_to_pickup(parent, shipper_loc, pickup):
 
 # ---------------------------------------------------------------- BFS
 def find_nearest_shipper_bfs(graph, pickup_location, shippers_list, reverse_graph=None):
-    """BFS dừng sớm: shipper rảnh có ÍT CHẶNG nhất tới pickup.
-
-    Trả về (best_shipper, path_shipper_to_pickup, step_count); (None, [], INF) nếu không có.
+    """
+    BFS dừng sớm: shipper rảnh có ÍT CHẶNG nhất tới pickup.
+    Trả về (best_shipper, path_shipper_to_pickup, step_count); 
+    (None, [], INF) nếu không có.
     """
     sg = _search_graph(graph, reverse_graph)
     marker = _build_marker(graph, shippers_list)
@@ -136,9 +140,10 @@ def find_nearest_shipper_bfs(graph, pickup_location, shippers_list, reverse_grap
 
 # ---------------------------------------------------------------- Dijkstra 1 lần
 def find_nearest_shipper_dijkstra(graph, pickup_location, shippers_list, reverse_graph=None):
-    """Dijkstra từ pickup, dừng khi rút ra đỉnh có shipper rảnh.
-
-    Trả về (best_shipper, path_shipper_to_pickup, total_distance); (None, [], INF) nếu không có.
+    """
+    Dijkstra từ pickup, dừng khi rút ra đỉnh có shipper rảnh.
+    Trả về (best_shipper, path_shipper_to_pickup, total_distance); 
+    (None, [], INF) nếu không có.
     """
     sg = _search_graph(graph, reverse_graph)
     marker = _build_marker(graph, shippers_list)
@@ -211,12 +216,14 @@ def generate_shippers(graph, k, seed=7):
 
 # ---------------------------------------------------------------- mô phỏng
 def simulate_assignment(graph, n_orders=10, n_shippers=5, seed=11, verbose=True):
-    """Phân công n_orders đơn cho n_shippers shipper rải rác trên bản đồ.
-
-    Hết shipper rảnh thì coi như các shipper đang bận giao xong và rảnh lại tại điểm lấy hàng.
+    """
+    Phân công n_orders đơn cho n_shippers shipper rải rác trên bản đồ.
+    Hết shipper rảnh thì coi như các shipper đang bận giao xong và 
+    rảnh lại tại điểm lấy hàng.
     Trả về danh sách (order_id, shipper_id, khoảng_cách).
     """
-    rng = random.Random(seed + 1000)   # khác seed của shipper để vị trí đơn không trùng ngẫu nhiên
+    rng = random.Random(seed + 1000)   
+    #Khác seed của shipper để vị trí đơn không trùng ngẫu nhiên
     verts = graph.vertices()
     shippers = generate_shippers(graph, n_shippers, seed)
     rev = graph.reversed()
@@ -235,7 +242,7 @@ def simulate_assignment(graph, n_orders=10, n_shippers=5, seed=11, verbose=True)
                     release_shipper(sh, sh.current_location)
             s, path, d = find_nearest_shipper_dijkstra(graph, pickup, shippers, rev)
         assign_order_to_shipper(order, s)
-        s.current_location = pickup      # sau khi lấy hàng, shipper đứng tại điểm lấy hàng
+        s.current_location = pickup  # sau khi lấy hàng, shipper đứng tại điểm lấy hàng
         log.append((order.order_id, s.shipper_id, d))
         if verbose:
             print("  %s lấy tại %-4s -> %s (cách %.2f, %d nút)" %
@@ -244,7 +251,10 @@ def simulate_assignment(graph, n_orders=10, n_shippers=5, seed=11, verbose=True)
 
 
 def benchmark_one_vs_k(graph, k, queries=10, seed=3):
-    """So sánh 'Dijkstra 1 lần từ pickup' và 'Dijkstra K lần'. Trả về (t1, tk, khớp_kết_quả)."""
+    """
+    So sánh 'Dijkstra 1 lần từ pickup' và 'Dijkstra K lần'. 
+    Trả về (t1, tk, khớp_kết_quả).
+    """
     rng = random.Random(seed)
     verts = graph.vertices()
     shippers = generate_shippers(graph, k, seed)
@@ -263,7 +273,7 @@ def benchmark_one_vs_k(graph, k, queries=10, seed=3):
     return t1, tk, same
 
 def run_tests(verbose=True):
-    """Kiểm thử phân công shipper: CustomQueue, BFS, Dijkstra 1 lần khớp Dijkstra K lần."""
+"""Kiểm thử phân công shipper: CustomQueue, BFS, Dijkstra 1 lần khớp Dijkstra K lần."""
     import random
     from graph import Graph
     from graph import generate_grid_map
