@@ -153,9 +153,9 @@ class RoutePlan:
     """Kết quả lập lộ trình."""
 
     def __init__(self, method, stop_order, full_path, total_cost, cost_matrix, points):
-        self.method = method            # "DP (Held-Karp)" hoặc "Tham lam (Nearest Neighbor)"
-        self.stop_order = stop_order    # đỉnh các điểm giao theo thứ tự ghé (không gồm kho)
-        self.full_path = full_path      # chuỗi đỉnh chi tiết trên bản đồ, từ kho
+        self.method = method     # "DP (Held-Karp)" hoặc "Tham lam (Nearest Neighbor)"
+        self.stop_order = stop_order # đỉnh các điểm giao theo thứ tự ghé (không gồm kho)
+        self.full_path = full_path     # chuỗi đỉnh chi tiết trên bản đồ, từ kho
         self.total_cost = total_cost
         self.cost_matrix = cost_matrix
         self.points = points            # [kho, điểm giao 1, ...] (đã loại trùng)
@@ -164,15 +164,12 @@ class RoutePlan:
         return "%s: kho -> %s (tổng %.2f)" % (
             self.method, " -> ".join(str(v) for v in self.stop_order), self.total_cost)
 
-
 def plan_multi_stop_route(graph, warehouse, customer_stops, return_to_warehouse=True,
                           exact_limit=12, method="auto"):
-    """
-    Lập lộ trình giao nhiều điểm.
+    """Lập lộ trình giao nhiều điểm.
     method: "auto" (N <= exact_limit -> DP, ngược lại tham lam), "dp" hoặc "greedy".
     Điểm giao trùng nhau hoặc trùng kho được gộp thành một điểm dừng.
-    Trả về RoutePlan; total_cost = INF và đường đi rỗng nếu có điểm không tới được.
-    """
+    Trả về RoutePlan; total_cost = INF và đường đi rỗng nếu có điểm không tới được."""
     points = [warehouse]
     for v in customer_stops:
         dup = False
@@ -184,17 +181,14 @@ def plan_multi_stop_route(graph, warehouse, customer_stops, return_to_warehouse=
             points.append(v)
     n_customers = len(points) - 1
     matrix, prevs = build_cost_matrix(graph, points, keep_paths=True)
-
     if method == "dp" or (method == "auto" and n_customers <= exact_limit):
         route, cost = tsp_dynamic_programming(matrix, 0, return_to_warehouse)
         name = "DP (Held-Karp)"
     else:
         route, cost = tsp_nearest_neighbor(matrix, 0, return_to_warehouse)
         name = "Tham lam (Nearest Neighbor)"
-
     if not route:
         return RoutePlan(name, [], [], INF, matrix, points)
-
     stop_order = []
     full_path = [warehouse]
     for i in range(len(route) - 1):
