@@ -12,7 +12,25 @@
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{fancyhdr}
+\usepackage{listings}
 \usepackage{hyperref}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!45!black}\itshape,
+    stringstyle=\color{orange!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
 
 \onehalfspacing
 \hypersetup{
@@ -246,7 +264,7 @@ tìm đường, quản lý đơn hàng và hỗ trợ tổ chức hoạt động
     \item \textbf{Task 7 -- Tra cứu và theo dõi đơn (\texttt{order\_tracking.py})}: Lưu trữ để tra cứu $O(1)$ theo mã đơn và ghi nhận lịch sử chuyển trạng thái xuyên suốt vòng đời đơn hàng.
 \end{enumerate}
 
-\section{Task 1: Mô hình hóa bản đồ giao thông (\texttt{graph.py})}
+\section{Task 1: Mô hình hóa bản đồ giao thông}
 \subsection{Bài toán và yêu cầu}
 Cần biểu diễn mạng lưới giao thông nội thành gồm các nút giao/kho (đánh số $0, 1, 2, \dots$ kèm tên địa điểm tùy chọn) và các tuyến đường nối $(u, v, w)$ với trọng số $w \ge 0$ (km), hỗ trợ cả đồ thị vô hướng (\texttt{DIRECTED 0}) và có hướng (\texttt{DIRECTED 1}), đồng thời đọc/ghi được từ tệp \texttt{.txt}.
 
@@ -283,7 +301,7 @@ Lớp \texttt{Edge} sử dụng \texttt{\_\_slots\_\_ = ("target", "weight", "ro
 \subsection{Kết quả thử nghiệm và đánh giá}
 Hàm \texttt{graph.run\_tests()} kiểm tra thêm/xóa đỉnh, cạnh, cập nhật trọng số động, tách/nối thành phần liên thông, đảo chiều cung và đọc/ghi tệp \texttt{.txt} đều cho kết quả \textbf{ĐẠT}. Nhóm cũng đã tạo bộ bản đồ thực nghiệm trong \texttt{data/} gồm \texttt{map\_small.txt} (7 đỉnh), \texttt{map\_medium.txt} (225 đỉnh), \texttt{map\_large.txt} (2.500 đỉnh) và \texttt{map\_hanoi\_realistic.txt} (41 nút giao chính trong Vành đai 3 Hà Nội, 107 cung có hướng).
 
-\section{Task 2: Tìm đường đi ngắn nhất (\texttt{shortest\_path.py})}
+\section{Task 2: Tìm đường đi ngắn nhất}
 \subsection{Bài toán và yêu cầu}
 Tìm đường đi có tổng trọng số nhỏ nhất từ đỉnh nguồn \texttt{start\_vertex} tới một đỉnh đích \texttt{target} (hoặc tới mọi đỉnh khác) trên đồ thị có trọng số không âm, đồng thời truy vết được dãy nút giao chi tiết.
 
@@ -326,7 +344,7 @@ Kiểm thử \texttt{shortest\_path.run\_tests()} đối chiếu \texttt{dijkstr
 \end{table}
 Ở mốc $2025$ đỉnh, Min-Heap nhanh hơn duyệt tuyến tính khoảng $24$ lần ($0{,}0037$ s so với $0{,}0904$ s).
 
-\section{Task 3: Phân công shipper gần nhất (\texttt{shipper\_assign.py})}
+\section{Task 3: Phân công shipper gần nhất}
 \subsection{Bài toán và yêu cầu}
 Khi có đơn hàng cần lấy tại \texttt{pickup\_location} (hoặc kho), hệ thống phải chọn ra shipper đang rảnh (\texttt{is\_available = True}) có đường đi tới điểm lấy hàng ngắn nhất trên bản đồ.
 
@@ -352,33 +370,100 @@ Kiểm thử \texttt{shipper\_assign.run\_tests()} (cả vô hướng và có h�
     \item $K = 50$ shipper: $0{,}000053$ s vs $0{,}212415$ s (nhanh hơn $4007{,}8\times$).
 \end{itemize}
 
-\section{Task 4: Lập lộ trình giao nhiều điểm -- TSP (\texttt{route\_planner.py})}
+\section{Task 4: Lập lộ trình giao nhiều điểm -- TSP}
 \subsection{Bài toán và yêu cầu}
-Khi một chuyến xe giao đồng thời $N$ điểm khác nhau, cần tìm thứ tự ghé thăm xuất phát từ kho, qua đủ $N$ điểm rồi quay lại kho sao cho tổng quãng đường nhỏ nhất.
+\hspace*{\parindent}Trong thực tế giao hàng chặng cuối, một shipper thường mang đồng thời nhiều đơn hàng thuộc một lô (\texttt{batch}) và cần đi qua toàn bộ các điểm giao trong cùng một chuyến. Nếu thứ tự ghé thăm không hợp lý, tổng quãng đường di chuyển và thời gian giao hàng có thể tăng lên đáng kể.
 
-\subsection{So sánh cách làm và lựa chọn thuật toán}
-Bài toán TSP thuộc lớp NP-khó, vì vậy nhóm dùng chiến lược lai (\textbf{Hybrid}):
+Bài toán đặt ra cho mô-đun \texttt{route\_planner.py} là:
 \begin{itemize}
-    \item Khi $N \le 12$ (\texttt{exact\_limit = 12}): Dùng \textbf{Quy hoạch động Held-Karp Bitmask} để tìm nghiệm tối ưu tuyệt đối.
-    \item Khi $N > 12$: Tự động chuyển sang \textbf{Tham lam Láng giềng gần nhất (Nearest Neighbor)} để tránh bùng nổ hàm mũ $O(N^2 \cdot 2^N)$.
-    \item Hàm \texttt{brute\_force\_tsp} ($O(N!)$) được cài đặt thêm để kiểm chứng tính đúng đắn ở $N$ nhỏ.
+    \item \textbf{Đầu vào}: Đồ thị bản đồ có trọng số \texttt{graph}, đỉnh kho xuất phát \texttt{warehouse}, danh sách các đỉnh khách hàng \texttt{customer\_stops}, cùng tùy chọn có quay về kho sau khi giao xong hay không (\texttt{return\_to\_warehouse = True}).
+    \item \textbf{Đầu ra}: Đối tượng \texttt{RoutePlan} gồm phương pháp đã dùng (\texttt{method}), thứ tự các điểm dừng tối ưu (\texttt{stop\_order}), chuỗi các đỉnh chi tiết trên từng đoạn đường của bản đồ (\texttt{full\_path}), ma trận chi phí (\texttt{cost\_matrix}) và tổng quãng đường (\texttt{total\_cost}).
+    \item \textbf{Ràng buộc}: Các điểm giao trùng nhau hoặc trùng với kho phải được gộp thành một điểm dừng; nếu tồn tại điểm không thể đi tới hoặc không thể quay về kho, hệ thống phải nhận diện và trả về chi phí $\infty$ kèm lộ trình rỗng.
 \end{itemize}
 
-\subsection{Giải thích thuật toán và độ phức tạp}
-\begin{enumerate}
-    \item \textbf{Dựng ma trận chi phí (\texttt{build\_cost\_matrix})}: Loại trùng điểm giao, chạy Dijkstra $N+1$ lần từ kho và từng điểm để thu ma trận khoảng cách thực tế $(N+1)\times(N+1)$ cùng mảng \texttt{prevs}. Chi phí: $(N+1) \times O((|V|+|E|)\log|V|)$.
-    \item \textbf{Held-Karp DP}: Dùng bitmask \texttt{mask} biểu diễn tập điểm đã thăm, \texttt{dp[mask][j]} là chi phí nhỏ nhất kết thúc tại điểm $j$. Thời gian $O(N^2 \cdot 2^N)$, bộ nhớ $O(N \cdot 2^N)$.
-    \item \textbf{Nearest Neighbor}: Mỗi bước từ điểm hiện tại chọn điểm chưa thăm gần nhất. Thời gian $O(N^2)$, bộ nhớ $O(N)$.
-\end{enumerate}
+\subsection{So sánh cách làm và lựa chọn thuật toán}
+\hspace*{\parindent}Bài toán tìm chu trình ngắn nhất đi qua tất cả các điểm đúng một lần là bài toán Người du lịch (\textit{Traveling Salesperson Problem -- TSP}), thuộc lớp bài toán NP-khó. Do không có thuật toán thời gian đa thức để tìm nghiệm tối ưu tuyệt đối cho mọi kích thước $N$, nhóm lựa chọn \textbf{chiến lược lai (Hybrid)} kết hợp hai phương pháp:
 
-\subsection{Giải thích mã nguồn cài đặt}
-Trong \texttt{tsp\_dynamic\_programming}, bảng \texttt{dp} và bảng truy vết \texttt{par} được trải phẳng thành mảng 1 chiều kích thước $(2^m) \times m$ (truy cập tại \texttt{mask * m + j}) để giảm chi phí cấp phát và chặn an toàn $m \le 20$. Hàm \texttt{plan\_multi\_stop\_route} trả về đối tượng \texttt{RoutePlan} chứa phương pháp đã dùng, thứ tự điểm dừng \texttt{stop\_order}, chuỗi đỉnh chi tiết \texttt{full\_path} (ghép từng chặng qua \texttt{reconstruct\_path}) và \texttt{total\_cost}.
-
-\subsection{Kết quả thử nghiệm và đánh giá}
-Kiểm thử \texttt{route\_planner.run\_tests()} đạt \textbf{ĐẠT}. Kết quả benchmark \texttt{bench\_tsp} trên lưới $32 \times 32$:
 \begin{table}[H]
     \centering
-    \caption{So sánh Held-Karp DP và Nearest Neighbor}
+    \caption{So sánh các phương pháp giải bài toán TSP trong \texttt{route\_planner.py}}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{|p{4.1cm}|p{2.3cm}|p{2.0cm}|p{2.3cm}|p{3.5cm}|}
+        \hline
+        \textbf{Phương pháp} & \textbf{Thời gian} & \textbf{Bộ nhớ} & \textbf{Tính tối ưu} & \textbf{Vai trò áp dụng} \\
+        \hline
+        \textbf{Held-Karp Bitmask DP} & $O(N^2 \cdot 2^N)$ & $O(N \cdot 2^N)$ & Tối ưu tuyệt đối & Dùng mặc định khi $N \le 12$ (\texttt{exact\_limit = 12}). \\
+        \hline
+        \textbf{Tham lam Nearest Neighbor} & $O(N^2)$ & $O(N)$ & Gần đúng (xấp xỉ) & Tự động dùng khi $N > 12$ để bảo đảm tốc độ. \\
+        \hline
+        Vét cạn hoán vị (\texttt{brute\_force\_tsp}) & $O(N!)$ & $O(N)$ & Tối ưu tuyệt đối & Chỉ dùng trong unit test ($N \le 9$) để kiểm chứng DP. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Trong cấu hình mặc định của \texttt{main.py}, mỗi chuyến gom tối đa $10$ đơn (\texttt{batch\_size = 10}), nằm gọn trong ngưỡng $N \le 12$ nên hệ thống tìm được lộ trình tối ưu tuyệt đối bằng Held-Karp. Khi người dùng tăng kích thước lô lên trên $12$ điểm, chương trình tự động chuyển sang Tham lam để tránh bùng nổ thời gian và bộ nhớ theo hàm mũ $2^N$.
+
+\subsection{Giải thích thuật toán và độ phức tạp}
+Quy trình lập lộ trình gồm ba bước chính:
+\begin{enumerate}
+    \item \textbf{Xây dựng ma trận chi phí (\texttt{build\_cost\_matrix})}: Loại bỏ các điểm trùng lặp để thu được danh sách \texttt{points = [warehouse, p\_1, ..., p\_N]}. Sau đó gọi \texttt{dijkstra(graph, points[i])} cho từng điểm $i \in [0..N]$ để thu được ma trận khoảng cách ngắn nhất thực tế trên đồ thị kích thước $(N+1) \times (N+1)$, đồng thời lưu lại các mảng truy vết \texttt{prevs[i]}.
+    \item \textbf{Thuật toán Quy hoạch động Held-Karp (\texttt{tsp\_dynamic\_programming})}: Gọi $m$ là số điểm khách hàng (bỏ kho). Sử dụng số nguyên bitmask \texttt{mask} ($m$ bit) biểu diễn tập các điểm đã thăm, và $\mathrm{dp}[\mathrm{mask}][j]$ là chi phí nhỏ nhất để đi từ kho qua đúng tập điểm trong \texttt{mask} và dừng tại điểm khách $j$:
+    \begin{itemize}
+        \item \textit{Khởi tạo}: $\mathrm{dp}[2^j][j] = \mathrm{cost}[\mathrm{kho}][j]$ với mọi $j \in [0..m-1]$.
+        \item \textit{Chuyển trạng thái}: Với mỗi \texttt{mask} và điểm cuối $j$ thuộc \texttt{mask}, thử đi tiếp tới điểm $k$ chưa thuộc \texttt{mask} (\texttt{nm = mask | (1 << k)}). Nếu $\mathrm{dp}[\mathrm{mask}][j] + \mathrm{cost}[j][k] < \mathrm{dp}[\mathrm{nm}][k]$, cập nhật $\mathrm{dp}[\mathrm{nm}][k]$ và lưu đỉnh trước $\mathrm{par}[\mathrm{nm}][k] = j$.
+        \item \textit{Kết quả}: Chọn $j$ làm tối thiểu hóa $\mathrm{dp}[\mathrm{full}][j] + \mathrm{cost}[j][\mathrm{kho}]$ (nếu khép kín) rồi truy vết ngược qua \texttt{par} và phép toán XOR bit \texttt{mask \^{}= (1 << j)}.
+    \end{itemize}
+    \item \textbf{Thuật toán Tham lam Láng giềng gần nhất (\texttt{tsp\_nearest\_neighbor})}: Xuất phát từ kho (\texttt{start\_index = 0}), đánh dấu đã thăm. Tại mỗi bước, duyệt qua các điểm chưa thăm và chọn điểm $j$ có $\mathrm{cost}[\mathrm{cur}][j]$ nhỏ nhất để đi tiếp. Sau khi thăm hết $N$ điểm, cộng thêm chi phí quay về kho.
+\end{enumerate}
+
+\textbf{Độ phức tạp}: Bước dựng ma trận chi phí tốn $(N + 1) \times O((|V| + |E|) \log |V|)$. Giai đoạn giải TSP bằng Held-Karp tốn $O(N^2 \cdot 2^N)$ thời gian và $O(N \cdot 2^N)$ bộ nhớ; bằng Nearest Neighbor tốn $O(N^2)$ thời gian và $O(N)$ bộ nhớ.
+
+\subsection{Giải thích mã nguồn cài đặt}
+Trong \texttt{tsp\_dynamic\_programming}, thay vì tạo mảng 2 chiều lồng nhau gây tốn chi phí cấp phát, nhóm trải phẳng bảng \texttt{dp} và mảng truy vết \texttt{par} thành mảng 1 chiều kích thước $(2^m) \times m$, truy cập phần tử $(\mathrm{mask}, j)$ tại vị trí \texttt{mask * m + j} (đồng thời chặn an toàn $m \le 20$):
+
+\begin{lstlisting}[caption={Vòng lặp chuyển trạng thái của Held-Karp trong \texttt{route\_planner.py}}]
+full = (1 << m) - 1
+dp = [INF] * ((full + 1) * m)
+par = [-1] * ((full + 1) * m)
+for j in range(m):
+    dp[(1 << j) * m + j] = cost_matrix[start_index][others[j]]
+
+for mask in range(1, full + 1):
+    base = mask * m
+    for j in range(m):
+        if not (mask >> j) & 1:
+            continue
+        cur = dp[base + j]
+        if cur == INF:
+            continue
+        row = cost_matrix[others[j]]
+        for k in range(m):
+            if (mask >> k) & 1:
+                continue
+            nm = mask | (1 << k)
+            val = cur + row[others[k]]
+            if val < dp[nm * m + k]:
+                dp[nm * m + k] = val
+                par[nm * m + k] = j
+\end{lstlisting}
+
+Đối với trường hợp $N > 12$, hàm \texttt{tsp\_nearest\_neighbor} chọn láng giềng gần nhất ở mỗi bước và trả về \texttt{([], INF)} ngay nếu gặp điểm cô lập. Cuối cùng, hàm \texttt{plan\_multi\_stop\_route} tự động chọn thuật toán dựa trên \texttt{exact\_limit}, rồi dùng \texttt{reconstruct\_path(prevs[u], points[u], points[v])} để ghép từng chặng con (bỏ đỉnh đầu của chặng sau để không trùng đỉnh chuyển tiếp) thành đường đi chi tiết \texttt{full\_path}:
+
+\begin{lstlisting}[caption={Tự động chọn thuật toán trong \texttt{plan\_multi\_stop\_route}}]
+if method == "dp" or (method == "auto" and n_customers <= exact_limit):
+    route, cost = tsp_dynamic_programming(matrix, 0, return_to_warehouse)
+    name = "DP (Held-Karp)"
+else:
+    route, cost = tsp_nearest_neighbor(matrix, 0, return_to_warehouse)
+    name = "Tham lam (Nearest Neighbor)"
+\end{lstlisting}
+
+\subsection{Kết quả thử nghiệm và đánh giá}
+Kiểm thử đúng đắn \texttt{route\_planner.run\_tests()} đối chiếu nghiệm của \texttt{tsp\_dynamic\_programming} với \texttt{brute\_force\_tsp} tại $N = 6$ (cho cả chu trình khép kín và hở), kiểm tra cơ chế gộp điểm trùng, nối chặng \texttt{full\_path} khớp đúng \texttt{total\_cost} và xử lý đỉnh không tới được đều cho kết quả \textbf{ĐẠT}. Kết quả benchmark \texttt{bench\_tsp} trên bản đồ lưới $32 \times 32$:
+\begin{table}[H]
+    \centering
+    \caption{So sánh Held-Karp DP và Nearest Neighbor trên lưới $32 \times 32$}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{|r|r|r|r|r|}
         \hline
@@ -394,9 +479,9 @@ Kiểm thử \texttt{route\_planner.run\_tests()} đạt \textbf{ĐẠT}. Kết 
         \hline
     \end{tabular}
 \end{table}
-Khi mở rộng lên $N = 50$ và $N = 100$ điểm, Tham lam chỉ mất $0{,}00016$ s và $0{,}00044$ s, chứng tỏ ngưỡng \texttt{exact\_limit = 12} là hợp lý.
+Số liệu thực nghiệm cho thấy trong vùng $N \le 10$, Held-Karp chỉ mất dưới $8$ ms và luôn đạt nghiệm tối ưu, trong khi Tham lam có sai lệch trung bình từ $3{,}64\%$ đến $9{,}80\%$ (và có thể lên tới $14{,}28\%$). Khi mở rộng lên $N = 50$ và $N = 100$ điểm, Tham lam chỉ mất $0{,}00020$ s (chi phí $280{,}9$) và $0{,}00063$ s (chi phí $449{,}6$). Như vậy, ngưỡng chuyển \texttt{exact\_limit = 12} giúp cân bằng tốt giữa chất lượng lộ trình và tốc độ xử lý.
 
-\section{Task 5: Hàng đợi xử lý đơn hàng (\texttt{order\_queue.py})}
+\section{Task 5: Hàng đợi xử lý đơn hàng}
 \subsection{Bài toán và yêu cầu}
 Tiếp nhận dòng đơn hàng từ tệp CSV, phân loại và rút đơn điều phối sao cho đơn Hỏa tốc/Nhanh luôn được xử lý trước đơn Tiêu chuẩn; cùng mức ưu tiên thì đơn tạo sớm hơn ra trước.
 
@@ -437,7 +522,7 @@ Kiểm thử \texttt{order\_queue.run\_tests()} (5.000 đơn ngẫu nhiên) đ�
 \end{table}
 Khi thử nghiệm với 3 tệp trong \texttt{data/} (\texttt{test\_orders\_10.csv}, \texttt{100.csv}, \texttt{1000.csv}), \texttt{OrderDispatcher} xử lý lần lượt trong $6{,}79$ ms, $0{,}37$ ms và $2{,}62$ ms.
 
-\section{Task 6: Tối ưu tải trọng và xếp hàng lên xe (\texttt{truck\_loading.py})}
+\section{Task 6: Tối ưu tải trọng và xếp hàng lên xe}
 \subsection{Bài toán và yêu cầu}
 Trong một lô đơn hàng dự kiến giao, cần (1) chọn tập đơn có tổng giá trị lớn nhất sao cho tổng khối lượng không vượt quá sức chứa $W_{\max}$ của xe, và (2) xếp hàng lên thùng xe sao cho kiện giao trước nằm ở cửa thùng xe.
 
@@ -480,7 +565,7 @@ Kiểm thử \texttt{truck\_loading.run\_tests()} đạt \textbf{ĐẠT}. Kết 
 \end{table}
 Ở $N = 100$, DP đạt giá trị $2538$ cao hơn Tham lam ($2516$); trong bài thử 30 đơn / xe 500 kg, \texttt{knapsack\_01} chọn được 22 đơn với tổng khối lượng $499{,}5$ kg (sát giới hạn mà không vượt tải).
 
-\section{Task 7: Tra cứu và theo dõi trạng thái đơn (\texttt{order\_tracking.py})}
+\section{Task 7: Tra cứu và theo dõi trạng thái đơn}
 \subsection{Bài toán và yêu cầu}
 Lưu trữ hàng nghìn đơn hàng để tra cứu tức thời theo chuỗi \texttt{order\_id}, đồng thời ghi nhận toàn bộ lịch sử chuyển trạng thái theo dòng thời gian và ngăn chuyển trạng thái sai luồng.
 
@@ -519,7 +604,7 @@ Kiểm thử \texttt{order\_tracking.run\_tests()} đạt \textbf{ĐẠT}. Kết
 \end{table}
 Thời gian tra cứu giữ ổn định quanh $0{,}00035$ s ở mốc $30.000$ đơn (nhanh hơn tìm kiếm tuyến tính trên $200$ lần), chuỗi va chạm dài nhất chỉ là $6$.
 
-\section{Tích hợp toàn hệ thống (\texttt{main.py}) và đánh giá chung}
+\section{Tích hợp toàn hệ thống và đánh giá chung}
 \subsection{Quy trình điều phối đầu--cuối và giao diện dòng lệnh}
 Hàm \texttt{run\_pipeline} trong \texttt{main.py} ghép 7 task thành quy trình thống nhất trên terminal:
 \begin{enumerate}
