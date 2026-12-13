@@ -65,37 +65,20 @@ def _path_to_pickup(parent, shipper_loc, pickup):
 
 # ---------------------------------------------------------------- Dijkstra 1 lần
 def find_nearest_shipper_dijkstra(graph, pickup_location, shippers_list, reverse_graph=None):
-    """
-    Dijkstra từ pickup, dừng khi rút ra đỉnh có shipper rảnh.
-    Trả về (best_shipper, path_shipper_to_pickup, total_distance); 
-    (None, [], INF) nếu không có.
-    """
     sg = _search_graph(graph, reverse_graph)
-    marker = _build_marker(graph, shippers_list)
-    n = graph.capacity
-    dist = [INF] * n
-    parent = [-1] * n
-    done = [False] * n
-    dist[pickup_location] = 0
-    heap = CustomMinHeap()
-    heap.push(0, pickup_location)
-    while not heap.is_empty():
-        d, u = heap.pop()
-        if done[u]:
-            continue
-        done[u] = True
-        if marker[u] is not None:                      # Early Exit
-            return marker[u], _path_to_pickup(parent, u, pickup_location), d
-        e = sg.get_neighbors(u)
-        while e is not None:
-            v = e.target
-            nd = d + e.weight
-            if nd < dist[v]:
-                dist[v] = nd
-                parent[v] = u
-                heap.push(nd, v)
-            e = e.next
-    return None, [], INF
+    dist, parent = dijkstra(sg, pickup_location)   # tính tới mọi đỉnh
+
+    best = None
+    best_dist = INF
+    for s in shippers_list:
+        if s.is_available and dist[s.current_location] < best_dist:
+            best = s
+            best_dist = dist[s.current_location]
+
+    if best is None:
+        return None, [], INF
+    path = _path_to_pickup(parent, best.current_location, pickup_location)
+    return best, path, best_dist
 
 # ---------------------------------------------------------------- gán đơn
 def assign_order_to_shipper(order, shipper):
