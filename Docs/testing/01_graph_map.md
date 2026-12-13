@@ -1,4 +1,4 @@
-# 02. Test chức năng Bản đồ & Đồ thị (`graph.py`)
+# 01. Test chức năng Bản đồ & Đồ thị (`graph.py`)
 
 ## 1. Các thành phần chính
 - `Graph`: Đồ thị có trọng số (hỗ trợ có hướng hoặc vô hướng) dùng danh sách kề.

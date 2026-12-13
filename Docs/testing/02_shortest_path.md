@@ -1,4 +1,4 @@
-# 03. Test chức năng Tìm đường ngắn nhất (`shortest_path.py`)
+# 02. Test chức năng Tìm đường ngắn nhất (`shortest_path.py`)
 
 ## 1. Các thành phần chính
 - `CustomMinHeap`: Hàng đợi ưu tiên tự cài đặt cho Dijkstra.

@@ -1,4 +1,4 @@
-# 01. Test chức năng Quản lý & Hàng đợi đơn hàng (`order_queue.py`)
+# 05. Test chức năng Quản lý & Hàng đợi đơn hàng (`order_queue.py`)
 
 ## 1. Các thành phần chính
 - `Order`: Lưu thông tin đơn hàng (`order_id`, `created_time`, `priority_level`, `delivery_deadline`, `weight`, `volume`, `destination`, `pickup_location`, `value`).
@@ -23,7 +23,7 @@ order_id,created_time,priority_level,delivery_deadline,weight,volume,destination
 - **Thêm/Lấy đơn (`OrderDispatcher`)**:
   - Đơn tiêu chuẩn (`StandardOrderQueue`): $O(1)$ cho cả `enqueue` và `dequeue`.
   - Đơn ưu tiên (`PriorityOrderQueue`): $O(\log N)$ cho `push` và `pop`.
-- **Kết quả chạy thực tế** với bộ dữ liệu trong `testcases/`:
+- **Kết quả chạy thực tế** với bộ dữ liệu trong `data/`:
   - `test_orders_10.csv` (10 đơn): `~6.8 ms` (bao gồm chi phí khởi tạo lần đầu).
   - `test_orders_100.csv` (100 đơn): `~0.37 ms`.
   - `test_orders_1000.csv` (1000 đơn): `~2.62 ms`.
@@ -35,7 +35,7 @@ python -c "
 import time
 from order_queue import load_orders_csv, OrderDispatcher
 
-for path in ['testcases/test_orders_10.csv', 'testcases/test_orders_100.csv', 'testcases/test_orders_1000.csv']:
+for path in ['data/test_orders_10.csv', 'data/test_orders_100.csv', 'data/test_orders_1000.csv']:
     t0 = time.perf_counter()
     orders = load_orders_csv(path)
     disp = OrderDispatcher()
