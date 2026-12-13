@@ -24,7 +24,6 @@ Tính đúng đắn: do w >= 0, khi u được rút ra khỏi heap thì dist[u] 
 
 INF = float("inf")
 
-
 class CustomMinHeap:
     """Min-Heap nhị phân lưu các cặp (priority, item) trong mảng.
 
@@ -211,7 +210,9 @@ def print_path(path_list, total_distance, graph=None, unit="km"):
     print("%s (Tổng: %.2f %s)" % (" -> ".join(names), total_distance, unit))
 
 def run_tests(verbose=True):
-    """Kiểm thử Dijkstra: đúng trên đồ thị nhỏ (tính tay), khớp bản tuyến tính, heap đúng thứ tự."""
+    """
+    Kiểm thử Dijkstra: đúng trên đồ thị nhỏ (tính tay), 
+    khớp bản tuyến tính, heap đúng thứ tự."""
     import random
     from graph import Graph
     from graph import build_small_map, generate_grid_map
