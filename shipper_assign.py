@@ -273,7 +273,7 @@ def benchmark_one_vs_k(graph, k, queries=10, seed=3):
     return t1, tk, same
 
 def run_tests(verbose=True):
-"""Kiểm thử phân công shipper: CustomQueue, BFS, Dijkstra 1 lần khớp Dijkstra K lần."""
+    """Kiểm thử phân công shipper: CustomQueue, BFS, Dijkstra 1 lần khớp Dijkstra K lần."""
     import random
     from graph import Graph
     from graph import generate_grid_map
