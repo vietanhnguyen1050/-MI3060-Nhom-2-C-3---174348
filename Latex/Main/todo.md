@@ -78,3 +78,9 @@ Thay vì viết gộp chung tất cả thuật toán vào các mục lý thuyế
   - Phần 2: Nhóm bản đồ & định tuyến (Task 1, 2, 3, 4) — nhấn mạnh Dijkstra Min-Heap, Early Exit, Held-Karp vs Greedy.
   - Phần 3: Nhóm đơn hàng, xếp xe & theo dõi (Task 5, 6, 7) — nhấn mạnh Priority Queue, Knapsack 0/1 + Stack LIFO, Hash Table.
   - Phần 4: Tổng hợp kết quả benchmark, hạn chế & hướng phát triển.
+
+
+
+trích dẫn thì phải có chú thích vào trong báo cáo là trích ở đoạn nào
+bcao in màu
+thêm ví dụ chạy một số thuật toán
