@@ -139,7 +139,7 @@ Nhóm xin cảm ơn các cá nhân đã hỗ trợ và các thành viên đã ph
 quá trình thực hiện báo cáo. Dù đã cố gắng, báo cáo khó tránh khỏi thiếu sót;
 nhóm mong nhận được góp ý để tiếp tục hoàn thiện. Nhóm xin chân thành cảm ơn.
 
-Trân trọng,
+Trân trọng./.
 \endgroup
 
 \begin{flushright}
@@ -197,7 +197,7 @@ hàng nội thành'' tập trung mô phỏng các nghiệp vụ chính bằng ch
 Đồ thị có trọng số được dùng để biểu diễn mạng lưới đường; các thuật toán tìm
 đường và lập lộ trình hỗ trợ việc di chuyển; hàng đợi, hàng đợi ưu tiên, ngăn
 xếp, bảng băm và danh sách liên kết được xem xét cho việc quản lý đơn, xếp hàng
-lên xe và lưu lịch sử. Chất lượng giải pháp không chỉ được xem xét qua kết quả
+lên xe và lưu lịch sử~\cite{vuthanhnam2025, nguyenducnghia2023}. Chất lượng giải pháp không chỉ được xem xét qua kết quả
 đúng mà còn qua độ phức tạp của các thao tác và khả năng xử lý những bộ dữ liệu
 kiểm thử có quy mô khác nhau.
 
@@ -270,6 +270,19 @@ Xuất phát từ thực tế đó, nhóm đã phân rã bài toán tổng thể
 
 Như vậy, bảy nhiệm vụ trên tạo thành một quy trình khép kín: đầu ra của nhiệm vụ trước đóng vai trò là dữ liệu đầu vào hoặc nền tảng tính toán cho nhiệm vụ tiếp theo. Các mục dưới đây sẽ trình bày chi tiết từng nhiệm vụ theo đúng cấu trúc năm phần thống nhất.
 
+\subsection{Phương pháp đo thời gian thực nghiệm và quy ước biểu đồ}
+Để bảo đảm các kết quả so sánh hiệu năng giữa những thuật toán và cấu trúc dữ liệu là khách quan, toàn bộ các phép đo trong \texttt{test.py} sử dụng bộ đếm thời gian độ phân giải cao \texttt{time.perf\_counter()} của Python, với hai mốc \texttt{t0 = time.perf\_counter()} đặt ngay trước khối lệnh cần đo và \texttt{time.perf\_counter() - t0} đặt ngay sau khi thuật toán hoàn tất. Cách đặt mốc đo cho từng bài toán được tách bạch khỏi bước khởi tạo dữ liệu như sau:
+\begin{itemize}
+    \item \textbf{Tìm đường (\texttt{bench\_dijkstra})}: Bản đồ lưới được sinh trước; mốc đo chỉ bao trọn vòng lặp chạy \texttt{dijkstra} (hoặc \texttt{dijkstra\_linear}) từ đỉnh $0$, lấy trung bình cộng trên $3$ lần chạy liên tiếp.
+    \item \textbf{Hàng đợi (\texttt{bench\_order\_queue})}: Danh sách $n$ đơn hàng được sinh trước; mốc đo bao gồm trọn chu trình đưa toàn bộ $n$ đơn vào hàng đợi (\texttt{push}/\texttt{enqueue}) và rút sạch ra ngoài (\texttt{pop}/\texttt{dequeue}).
+    \item \textbf{Phân công shipper (\texttt{bench\_shipper})}: Bản đồ, đội shipper và danh sách $4$ điểm lấy hàng được chuẩn bị trước (kể cả đồ thị đảo chiều); mốc đo tính tổng thời gian giải $4$ truy vấn tìm shipper gần nhất.
+    \item \textbf{Lộ trình nhiều điểm (\texttt{bench\_tsp})}: Ma trận chi phí \texttt{build\_cost\_matrix} được tính trước; mốc đo chỉ tính riêng thời gian giải bài toán TSP của Held-Karp DP và Nearest Neighbor, lấy trung bình qua nhiều bộ điểm thử nghiệm.
+    \item \textbf{Cái túi 0/1 (\texttt{bench\_knapsack})}: Danh sách $N$ đơn được sinh trước; mốc đo chỉ tính riêng thời gian chạy hàm \texttt{knapsack\_01}, \texttt{knapsack\_greedy} hoặc \texttt{knapsack\_brute\_force}.
+    \item \textbf{Bảng băm (\texttt{bench\_hash})}: Tách riêng thời gian chèn $N$ khóa vào bảng băm và thời gian thực hiện $200$ phép tra cứu ngẫu nhiên (\texttt{table.get(k)}) so với quét tuyến tính.
+\end{itemize}
+Ngoài ra, để báo cáo dễ đọc cả khi in màu lẫn khi in đen trắng, mọi biểu đồ trong mục kết quả thử nghiệm đều sử dụng kết hợp nhiều dạng nét vẽ (nét liền, nét đứt, nét chấm gạch) và các ký hiệu điểm phân biệt (hình tròn, hình vuông, hình tam giác) đi kèm bảng chú thích rõ ràng.
+
+
 % ===================================================================== TASK 1
 \section{Task 1: Mô hình hóa bản đồ giao thông}
 \subsection{Bài toán và yêu cầu}
@@ -283,7 +296,7 @@ Bên cạnh yêu cầu biểu diễn chính xác, mô-đun bản đồ trong \te
 \end{itemize}
 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
-Trong lý thuyết đồ thị, có ba cách phổ biến để lưu trữ một đồ thị có trọng số là Ma trận kề, Danh sách cạnh và Danh sách kề. Nhằm đưa ra lựa chọn tối ưu cho bài toán giao thông đô thị, nhóm tiến hành so sánh chi tiết các phương án trong Bảng 2.1.
+Theo cơ sở lý thuyết đồ thị~\cite{vuthanhnam2025, nguyenducnghia2023}, có ba cách phổ biến để lưu trữ một đồ thị có trọng số là Ma trận kề, Danh sách cạnh và Danh sách kề. Nhằm đưa ra lựa chọn tối ưu cho bài toán giao thông đô thị, nhóm tiến hành so sánh chi tiết các phương án trong Bảng 2.1.
 
 \begin{table}[H]
     \centering
@@ -354,7 +367,7 @@ Ngoài ra, nhằm phục vụ kiểm thử thực tế cho toàn hệ thống tr
 Sau khi đã xây dựng được mô hình bản đồ giao thông, bài toán cơ bản tiếp theo là tìm đường đi ngắn nhất giữa hai địa điểm bất kỳ trên đồ thị, điển hình là tuyến đường từ kho trung tâm đến vị trí của một khách hàng. Dữ liệu đầu vào gồm đồ thị có trọng số không âm \texttt{graph}, đỉnh xuất phát \texttt{start\_vertex} và đỉnh đích \texttt{target} (có thể bỏ trống nếu muốn tính khoảng cách tới mọi đỉnh). Kết quả đầu ra cần trả về mảng khoảng cách ngắn nhất \texttt{dist}, mảng truy vết đỉnh trước \texttt{prev} để khôi phục dãy các nút giao liên tiếp, đồng thời xử lý chính xác trường hợp không tồn tại đường đi bằng giá trị vô cùng ($\infty$).
 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
-Để giải bài toán tìm đường đi ngắn nhất từ một nguồn (Single-Source Shortest Path), nhóm đã xem xét và đối chiếu các giải thuật kinh điển trong Bảng 2.2.
+Để giải bài toán tìm đường đi ngắn nhất từ một nguồn (Single-Source Shortest Path), nhóm đã tham khảo các giải thuật kinh điển trong giáo trình và bài giảng học phần~\cite{vuthanhnam2025, nguyenducnghia2023} để đối chiếu trong Bảng 2.2.
 
 \begin{table}[H]
     \centering
@@ -376,7 +389,7 @@ Sau khi đã xây dựng được mô hình bản đồ giao thông, bài toán 
     \end{tabular}
 \end{table}
 
-Do mạng lưới đường phố luôn có khoảng cách và thời gian di chuyển không âm ($w \ge 0$), thuật toán Dijkstra hoàn toàn thỏa mãn điều kiện đúng đắn. Tuy nhiên, nếu ở mỗi bước tìm đỉnh có nhãn khoảng cách nhỏ nhất mà quét tuần tự toàn bộ mảng \texttt{dist} thì thời gian chạy sẽ lên tới $O(|V|^2)$. Chính vì vậy, nhóm lựa chọn tự cài đặt hàng đợi ưu tiên \textbf{Binary Min-Heap (\texttt{CustomMinHeap})} trên mảng một chiều để giảm chi phí xuống còn $O((|V| + |E|)\log|V|)$.
+Do mạng lưới đường phố luôn có khoảng cách và thời gian di chuyển không âm ($w \ge 0$), thuật toán Dijkstra~\cite{vuthanhnam2025,nguyenducnghia2023} hoàn toàn thỏa mãn điều kiện đúng đắn. Tuy nhiên, nếu ở mỗi bước tìm đỉnh có nhãn khoảng cách nhỏ nhất mà quét tuần tự toàn bộ mảng \texttt{dist} thì thời gian chạy sẽ lên tới $O(|V|^2)$. Chính vì vậy, nhóm lựa chọn tự cài đặt hàng đợi ưu tiên \textbf{Binary Min-Heap (\texttt{CustomMinHeap})} trên mảng một chiều để giảm chi phí xuống còn $O((|V| + |E|)\log|V|)$.
 
 \subsection{Giải thích thuật toán và độ phức tạp}
 Thuật toán Dijkstra kết hợp \texttt{CustomMinHeap} trong mô-đun \texttt{shortest\_path.py} được triển khai theo quy trình bốn bước:
@@ -416,7 +429,13 @@ while not heap.is_empty():
 Ngoài ra, mô-đun còn cung cấp hàm \texttt{find\_shortest\_path(graph, start\_vertex, end\_vertex)} để trả về trực tiếp bộ đôi \texttt{(path\_list, total\_distance)}, cùng hàm \texttt{print\_path} dùng tên địa điểm từ \texttt{graph.get\_name} để xuất tuyến đường ra terminal một cách trực quan.
 
 \subsection{Kết quả thử nghiệm và đánh giá}
+
+\textbf{Ví dụ minh họa}: Khi chạy \texttt{find\_shortest\_path(g, 0, 6)} trên bản đồ nhỏ \texttt{data/map\_small.txt} ($7$ đỉnh, xuất phát từ \texttt{Kho trung tam} đến \texttt{Cong vien Thong Nhat}), thuật toán Dijkstra lần lượt chốt đỉnh $0$ ($0{,}0$ km), mở rộng sang đỉnh $1$ ($1{,}2$ km) và đỉnh $2$ ($2{,}5$ km), sau đó đi qua các nút $3$, $4$, $5$ và tìm được lộ trình ngắn nhất là $0 \rightarrow 2 \rightarrow 4 \rightarrow 6$ với tổng quãng đường $6{,}20$ km.
+
 Khi chạy kiểm thử đúng đắn \texttt{shortest\_path.run\_tests()}, kết quả của \texttt{dijkstra} khớp hoàn toàn với \texttt{dijkstra\_linear} trên cả bản đồ nhỏ lẫn bản đồ lưới $15 \times 15$, đồng thời xử lý đúng các đỉnh không kết nối (\texttt{INF}), đạt trạng thái \textbf{ĐẠT}. Để đánh giá hiệu năng khi kích thước bản đồ tăng lên, nhóm thực hiện benchmark \texttt{bench\_dijkstra} với kết quả được tổng hợp trong Bảng 2.3 và Hình 2.1.
+
+\textbf{Phương pháp đo thời gian thực nghiệm}: Trong toàn bộ các bài benchmark của \texttt{test.py}, nhóm sử dụng hàm \texttt{time.perf\_counter()} để đo thời gian xử lý thuần túy của thuật toán. Cụ thể, dữ liệu đầu vào (bản đồ lưới hoặc danh sách đơn hàng) được sinh sẵn trước khi bấm giờ; mốc bắt đầu \texttt{t0 = time.perf\_counter()} được đặt ngay trước khi gọi hàm thuật toán và mốc kết thúc được lấy ngay sau khi hàm trả về kết quả (không tính thời gian sinh dữ liệu hay ghi tệp CSV). Riêng với \texttt{dijkstra}, kết quả là trung bình cộng của $3$ lần chạy liên tiếp để giảm sai số dao động của hệ thống.
+
 
 \begin{table}[H]
     \centering
@@ -426,11 +445,11 @@ Khi chạy kiểm thử đúng đắn \texttt{shortest\_path.run\_tests()}, kế
         \hline
         \textbf{Số đỉnh ($|V|$)} & \textbf{Số cạnh ($|E|$)} & \textbf{Min-Heap (s)} & \textbf{Duyệt tuyến tính (s)} \\
         \hline
-        400 & 1168 & 0,0007 & 0,0036 \\
+        400 & 1168 & 0,0010 & 0,0052 \\
         \hline
-        1024 & 3125 & 0,0018 & 0,0248 \\
+        1024 & 3125 & 0,0024 & 0,0271 \\
         \hline
-        2025 & 6296 & 0,0037 & 0,0904 \\
+        2025 & 6296 & 0,0047 & 0,1085 \\
         \hline
     \end{tabular}
 \end{table}
@@ -441,66 +460,65 @@ Khi chạy kiểm thử đúng đắn \texttt{shortest\_path.run\_tests()}, kế
     \caption{So sánh thời gian chạy Dijkstra: Min-Heap và duyệt tuyến tính}
 \end{figure}
 
-Từ số liệu ở Bảng 2.3 và đường đồ thị trên trục logarit tại Hình 2.1, ta nhận thấy khi số đỉnh tăng từ $400$ lên $2025$ (tăng khoảng $5$ lần), thời gian của phương pháp duyệt tuyến tính tăng vọt khoảng $25$ lần (từ $0{,}0036$ s lên $0{,}0904$ s), phản ánh đúng tốc độ tăng trưởng bậc hai $O(|V|^2)$. Ngược lại, đường biểu diễn của \texttt{CustomMinHeap} tăng rất thoải và chỉ mất $0{,}0037$ s ở mốc $2025$ đỉnh, tức nhanh hơn khoảng $24$ lần so với quét tuyến tính. Kết quả này khẳng định việc dùng Min-Heap là yếu tố then chốt để đảm bảo tốc độ khi định tuyến trên bản đồ lớn.
+Từ số liệu ở Bảng 2.3 và đường đồ thị trên trục logarit tại Hình 2.1, ta nhận thấy khi số đỉnh tăng từ $400$ lên $2025$ (tăng khoảng $5$ lần), thời gian của phương pháp duyệt tuyến tính tăng vọt hơn $20$ lần (từ $0{,}0052$ s lên $0{,}1085$ s), phản ánh đúng tốc độ tăng trưởng bậc hai $O(|V|^2)$. Ngược lại, đường biểu diễn nét liền có ký hiệu tròn của \texttt{CustomMinHeap} tăng rất thoải và chỉ mất $0{,}0047$ s ở mốc $2025$ đỉnh, tức nhanh hơn khoảng $23$ lần so với đường nét đứt (ký hiệu vuông) của phương pháp quét tuyến tính. Kết quả này khẳng định việc dùng Min-Heap là yếu tố then chốt để đảm bảo tốc độ khi định tuyến trên bản đồ lớn.
+
+Để minh họa trực quan hơn tác dụng của thuật toán trên bản đồ có hướng, nhóm chạy thử nghiệm tìm đường hai chiều đi và về giữa kho trung tâm Ngã Tư Vọng (đỉnh \texttt{0}) và Hồ Hoàn Kiếm (đỉnh \texttt{29}) trên tệp \texttt{data/map\_hanoi\_realistic.txt}:
+\begin{itemize}
+    \item \textbf{Chiều đi (\texttt{0 -> 29})}: \texttt{Ngã Tư Vọng -> Bạch Mai -> Trần Khát Chân - Phố Huế -> Hàng Bài - Hai Bà Trưng -> Hồ Hoàn Kiếm} với tổng độ dài \textbf{4,40 km}.
+    \item \textbf{Chiều về (\texttt{29 -> 0})}: Do phố Huế và Bà Triệu là hai tuyến một chiều ngược hướng nhau, thuật toán không đi ngược chiều về lại Phố Huế mà tự động điều hướng vòng qua \texttt{Ngã Tư Bà Triệu - Trần Hưng Đạo -> Trần Khát Chân - Phố Huế -> Bạch Mai -> Ngã Tư Vọng} với tổng độ dài \textbf{4,60 km}.
+\end{itemize}
+
 
 % ===================================================================== TASK 3
 \section{Task 3: Phân công shipper gần nhất}
 \subsection{Bài toán và yêu cầu}
-Khi phát sinh một đơn hàng hoặc chuẩn bị xuất phát một chuyến giao từ vị trí lấy hàng \texttt{pickup\_location} (trong mô phỏng \texttt{main.py} là đỉnh kho), hệ thống cần rà soát đội ngũ $K$ shipper đang phân bố trên bản đồ để tìm ra một shipper đang rảnh (\texttt{is\_available = True}) có khoảng cách đường đi tới điểm lấy hàng là ngắn nhất. Dữ liệu đầu vào gồm đồ thị \texttt{graph}, vị trí \texttt{pickup\_location} và danh sách \texttt{shippers\_list}; đầu ra là bộ ba gồm đối tượng \texttt{Shipper} được chọn, tuyến đường từ vị trí của shipper tới điểm lấy hàng và tổng chi phí di chuyển (hoặc $(None, [], \infty)$ nếu không còn shipper nào tiếp cận được).
+\hspace*{\parindent}Khi phát sinh một đơn hàng hoặc chuẩn bị xuất phát một chuyến giao từ vị trí lấy hàng \texttt{pickup\_location} (trong mô phỏng \texttt{main.py} là đỉnh kho), hệ thống cần rà soát đội ngũ $K$ shipper đang phân bố trên bản đồ để tìm ra một shipper đang rảnh (\texttt{is\_available = True}) có khoảng cách đường đi tới điểm lấy hàng là ngắn nhất. Dữ liệu đầu vào gồm đồ thị \texttt{graph}, vị trí \texttt{pickup\_location} và danh sách \texttt{shippers\_list}; đầu ra là bộ ba gồm đối tượng \texttt{Shipper} được chọn, tuyến đường từ vị trí của shipper tới điểm lấy hàng và tổng chi phí di chuyển (hoặc \texttt{(None, [], INF)} nếu không còn shipper nào tiếp cận được).
 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
-Một cách tiếp cận trực quan nhưng kém hiệu quả cho bài toán ``1 điểm lấy hàng -- $K$ shipper'' là chạy thuật toán Dijkstra $K$ lần xuất phát từ vị trí của từng shipper rảnh để tính khoảng cách tới \texttt{pickup\_location} (hàm \texttt{find\_nearest\_shipper\_k\_dijkstra}). Cách làm này tiêu tốn tới $K \times O((|V| + |E|)\log|V|)$ thời gian, gây lãng phí lớn khi đội ngũ giao hàng tăng lên hàng chục hoặc hàng trăm tài xế. Một phương án khác là đo khoảng cách đường chim bay (Euclidean), nhưng cách này cho kết quả sai lệch trên mạng lưới đường phố thực tế vì bỏ qua đường một chiều, cầu vượt hay ngõ cụt.
+Một cách tiếp cận trực quan nhưng kém hiệu quả cho bài toán ``1 điểm lấy hàng -- $K$ shipper'' là chạy thuật toán Dijkstra $K$ lần xuất phát từ vị trí của từng shipper rảnh để tính khoảng cách tới \texttt{pickup\_location}. Cách làm này tiêu tốn tới $K \times O((|V| + |E|)\log|V|)$ thời gian, gây lãng phí lớn khi đội ngũ giao hàng tăng lên hàng chục hoặc hàng trăm tài xế. Một phương án khác là đo khoảng cách đường chim bay (Euclidean), nhưng cách này cho kết quả sai lệch trên mạng lưới đường phố thực tế vì bỏ qua đường một chiều, cầu vượt hay ngõ cụt.
 
-Nhằm khắc phục nhược điểm trên, nhóm lựa chọn chiến lược \textbf{chạy tìm kiếm duy nhất 1 lần xuất phát ngược từ điểm lấy hàng kèm cơ chế dừng sớm (Early Exit)}. Tùy theo tính chất trọng số của bản đồ, hệ thống hỗ trợ hai biến thể tự cài đặt:
-\begin{itemize}
-    \item \textbf{BFS dừng sớm kết hợp \texttt{CustomQueue}}: Sử dụng hàng đợi FIFO tự viết bằng danh sách liên kết đơn cho bài toán đếm số chặng (coi các cạnh có trọng số bằng nhau), đạt độ phức tạp $O(|V| + |E|)$.
-    \item \textbf{Dijkstra dừng sớm kết hợp \texttt{CustomMinHeap}}: Sử dụng cho bản đồ có trọng số thực tế (km hoặc phút), đạt $O((|V'| + |E'|)\log|V| + K)$ với tập đỉnh đã xét $|V'| \ll |V|$ do vòng lặp kết thúc ngay khi chạm shipper rảnh đầu tiên.
-\end{itemize}
+Nhằm khắc phục nhược điểm trên, nhóm lựa chọn chiến lược \textbf{chạy thuật toán Dijkstra duy nhất 1 lần xuất phát ngược từ điểm lấy hàng trên đồ thị đảo chiều}, tái sử dụng trực tiếp hàm \texttt{dijkstra} và cấu trúc \texttt{CustomMinHeap} ở Task 2. Nhờ vậy, chỉ với đúng một lần chạy thuật toán tốn $O((|V| + |E|)\log|V|)$, hệ thống đã thu được bảng khoảng cách ngắn nhất từ mọi vị trí trên bản đồ tới điểm lấy hàng, sau đó chỉ cần một vòng lặp $O(K)$ để chọn ra shipper rảnh gần nhất.
 
 \subsection{Giải thích thuật toán và độ phức tạp}
-Quá trình tìm kiếm ngược từ điểm lấy hàng đòi hỏi sự cẩn trọng đặc biệt trên đồ thị có hướng, bởi đường đi thực tế cần tìm là từ vị trí shipper tới \texttt{pickup\_location}. Thuật toán được thực hiện qua bốn bước sau:
+Quá trình tìm kiếm ngược từ điểm lấy hàng đòi hỏi sự cẩn trọng đặc biệt trên đồ thị có hướng, bởi đường đi thực tế cần tìm là từ vị trí shipper tới \texttt{pickup\_location}. Thuật toán trong \texttt{shipper\_assign.py} gồm bốn bước:
 \begin{enumerate}
-    \item \textbf{Chuẩn bị đồ thị tìm kiếm (\texttt{\_search\_graph})}: Nếu bản đồ là vô hướng, đồ thị tìm kiếm chính là \texttt{graph}. Ngược lại, nếu bản đồ là có hướng, thuật toán sử dụng đồ thị đảo chiều \texttt{graph.reversed()} (mỗi cung $u \rightarrow v$ trở thành $v \rightarrow u$), nhờ vậy quá trình lan truyền đi ra từ \texttt{pickup\_location} trên đồ thị đảo chiều sẽ tương ứng chính xác với các đường đi hợp lệ từ shipper tới \texttt{pickup\_location} trên bản đồ gốc.
-    \item \textbf{Đánh dấu vị trí shipper rảnh (\texttt{\_build\_marker})}: Khởi tạo mảng \texttt{marker} độ dài \texttt{graph.capacity} toàn giá trị \texttt{None}. Duyệt qua danh sách $K$ shipper, nếu shipper đang rảnh và vị trí \texttt{marker[s.current\_location]} còn trống thì gán \texttt{marker[s.current\_location] = s}. Quy ước này đồng thời xử lý tình huống hòa (nhiều shipper cùng đứng ở một nút giao thì chọn shipper đứng trước trong danh sách) với chi phí $O(|V| + K)$.
-    \item \textbf{Lan truyền và dừng sớm}: Với Dijkstra, đẩy $(0, \mathrm{pickup\_location})$ vào \texttt{CustomMinHeap}. Ngay tại thời điểm rút ra và chốt một đỉnh $u$ có \texttt{marker[u] != None}, thuật toán trả về kết quả ngay lập tức mà không cần duyệt phần còn lại của bản đồ. Tương tự, với BFS sử dụng \texttt{CustomQueue}, thuật toán dừng ngay khi lấy ra từ hàng đợi một đỉnh có \texttt{marker[u] != None}.
-    \item \textbf{Khôi phục đường đi (\texttt{\_path\_to\_pickup})}: Vì mảng \texttt{parent} lưu đỉnh liền trước trên chiều đi từ \texttt{pickup\_location} ra ngoài (\texttt{parent[v] = u}), nên để lấy lộ trình xuôi từ vị trí của shipper về tới \texttt{pickup\_location}, hàm chỉ cần lần theo con trỏ \texttt{cur = parent[cur]} mà không cần phải đảo ngược mảng kết quả.
+    \item \textbf{Chuẩn bị đồ thị tìm kiếm (\texttt{\_search\_graph})}: Nếu bản đồ là vô hướng, đồ thị tìm kiếm chính là \texttt{graph}. Ngược lại, nếu bản đồ là có hướng, thuật toán sử dụng đồ thị đảo chiều \texttt{graph.reversed()} (mỗi cung $u \rightarrow v$ trở thành $v \rightarrow u$), nhờ vậy đường đi tìm được xuất phát từ \texttt{pickup\_location} trên đồ thị đảo chiều sẽ tương ứng chính xác với chiều di chuyển hợp lệ từ shipper tới \texttt{pickup\_location} trên bản đồ gốc.
+    \item \textbf{Chạy Dijkstra một lần từ điểm lấy hàng}: Gọi \texttt{dist, parent = dijkstra(sg, pickup\_location)} để tính khoảng cách ngắn nhất và mảng truy vết \texttt{parent} từ \texttt{pickup\_location} tới toàn bộ các đỉnh.
+    \item \textbf{Chọn shipper rảnh gần nhất}: Duyệt một lượt qua danh sách $K$ shipper; với những shipper có \texttt{s.is\_available == True}, so sánh \texttt{dist[s.current\_location]} để giữ lại shipper có khoảng cách nhỏ nhất (quy ước tie-break là giữ shipper đứng trước trong danh sách nếu khoảng cách bằng nhau).
+    \item \textbf{Khôi phục đường đi (\texttt{\_path\_to\_pickup})}: Vì mảng \texttt{parent} lưu đỉnh liền trước hướng về \texttt{pickup\_location}, hàm chỉ cần lần theo \texttt{cur = parent[cur]} xuất phát từ vị trí shipper cho đến khi chạm \texttt{pickup\_location} là thu được ngay tuyến đường xuôi.
 \end{enumerate}
 
-Nhờ dừng sớm và đánh dấu trước qua mảng \texttt{marker}, thời gian kiểm tra shipper tại mỗi đỉnh chỉ tốn $O(1)$, giúp độ phức tạp của thuật toán hoàn toàn độc lập với số lượng shipper $K$ (trừ bước quét danh sách $O(K)$ ban đầu).
+Về độ phức tạp, toàn bộ phép tìm kiếm đạt $O((|V| + |E|)\log|V| + K)$ thời gian và $O(|V| + |E|)$ bộ nhớ, trong đó phần tìm đường trên đồ thị hoàn toàn không bị nhân lên theo số lượng shipper $K$.
 
 \subsection{Giải thích mã nguồn cài đặt}
-Trong tệp \texttt{shipper\_assign.py}, đối tượng tài xế được mô tả bởi lớp \texttt{Shipper} với các thuộc tính \texttt{shipper\_id}, \texttt{current\_location}, \texttt{is\_available} và \texttt{current\_order}. Hàng đợi \texttt{CustomQueue} được xây dựng bằng danh sách liên kết đơn với hai con trỏ \texttt{head} và \texttt{tail} nên cả \texttt{enqueue} lẫn \texttt{dequeue} đều đạt $O(1)$. Để tối ưu khi chạy nhiều lượt điều phối liên tiếp trong \texttt{main.py}, hàm \texttt{\_search\_graph} nhận tham số \texttt{reverse\_graph} tính sẵn một lần từ đầu thay vì đảo chiều đồ thị lại ở mỗi chuyến. Đoạn mã dưới đây minh họa cốt lõi của hàm \texttt{find\_nearest\_shipper\_dijkstra}:
+Trong tệp \texttt{shipper\_assign.py}, đối tượng tài xế được mô tả bởi lớp \texttt{Shipper} với các thuộc tính \texttt{shipper\_id}, \texttt{current\_location}, \texttt{is\_available} và \texttt{current\_order}. Để tối ưu khi chạy nhiều lượt điều phối liên tiếp trong \texttt{main.py}, hàm \texttt{\_search\_graph} nhận tham số \texttt{reverse\_graph} tính sẵn một lần ở đầu chương trình thay vì đảo chiều đồ thị lại ở mỗi chuyến. Đoạn mã dưới đây minh họa hàm \texttt{find\_nearest\_shipper\_dijkstra}:
 
-\begin{lstlisting}[caption={Thuật toán Dijkstra dừng sớm tìm shipper gần nhất trong \texttt{shipper\_assign.py}}]
-while not heap.is_empty():
-    d, u = heap.pop()
-    if done[u]:
-        continue
-    done[u] = True
-    if marker[u] is not None:
-        return marker[u], _path_to_pickup(parent, u, pickup_location), d
-    e = sg.get_neighbors(u)
-    while e is not None:
-        v = e.target
-        nd = d + e.weight
-        if nd < dist[v]:
-            dist[v] = nd
-            parent[v] = u
-            heap.push(nd, v)
-        e = e.next
-return None, [], INF
+\begin{lstlisting}[caption={Thuật toán Dijkstra 1 lần tìm shipper gần nhất trong \texttt{shipper\_assign.py}}]
+def find_nearest_shipper_dijkstra(graph, pickup_location, shippers_list, reverse_graph=None):
+    sg = _search_graph(graph, reverse_graph)
+    dist, parent = dijkstra(sg, pickup_location)
+
+    best = None
+    best_dist = INF
+    for s in shippers_list:
+        if s.is_available and dist[s.current_location] < best_dist:
+            best = s
+            best_dist = dist[s.current_location]
+
+    if best is None:
+        return None, [], INF
+    path = _path_to_pickup(parent, best.current_location, pickup_location)
+    return best, path, best_dist
 \end{lstlisting}
 
 Sau khi phân công, hàm \texttt{assign\_order\_to\_shipper} chuyển trạng thái tài xế sang bận; khi hoàn thành giao hàng, hàm \texttt{release\_shipper} giải phóng tài xế về trạng thái rảnh và cập nhật vị trí hiện tại mới.
 
 \subsection{Kết quả thử nghiệm và đánh giá}
-Kiểm thử đúng đắn \texttt{shipper\_assign.run\_tests()} đã đối chiếu kết quả giữa \texttt{find\_nearest\_shipper\_dijkstra} với phương án đối chứng chạy Dijkstra $K$ lần (\texttt{find\_nearest\_shipper\_k\_dijkstra}) trên cả đồ thị vô hướng lẫn có hướng, đồng thời kiểm tra cả BFS ít chặng và trường hợp hết shipper rảnh; toàn bộ đều đạt \textbf{ĐẠT}.
-
-Trong thí nghiệm đo hiệu năng \texttt{bench\_shipper} trên bản đồ lưới $32 \times 32$ với 4 truy vấn phân công ngẫu nhiên, cả hai phương pháp đều chọn ra cùng một shipper tối ưu (\texttt{khớp = True}), nhưng thời gian thực thi chênh lệch rất lớn:
+Kiểm thử chức năng phân công shipper trong \texttt{test.py} (\texttt{test\_shipper\_assign}) xác nhận tìm được shipper hợp lệ cùng tuyến đường tới kho, đạt trạng thái \textbf{ĐẠT}. Trong thí nghiệm đo hiệu năng \texttt{bench\_shipper} trên bản đồ lưới $32 \times 32$ với $4$ truy vấn phân công ngẫu nhiên, kết quả chọn shipper của hai phương pháp trùng khớp $100\%$ (\texttt{khớp = True}), với thời gian thực thi đo được như sau:
 \begin{itemize}
-    \item Với $K = 5$ shipper: phương án 1 lần Dijkstra ngược mất $0{,}000038$ s so với $0{,}020962$ s của $K$ lần Dijkstra (tăng tốc $545{,}9$ lần).
-    \item Với $K = 20$ shipper: $0{,}000143$ s so với $0{,}086647$ s (tăng tốc $605{,}1$ lần).
-    \item Với $K = 50$ shipper: $0{,}000053$ s so với $0{,}212415$ s (tăng tốc $4007{,}8$ lần).
+    \item Với $K = 5$ shipper: phương án chạy $1$ lần Dijkstra ngược mất $0{,}009104$ s so với $0{,}016009$ s của $K$ lần Dijkstra xuôi (tăng tốc $1{,}8$ lần).
+    \item Với $K = 20$ shipper: $0{,}009201$ s so với $0{,}081098$ s (tăng tốc $8{,}8$ lần).
+    \item Với $K = 50$ shipper: $0{,}011886$ s so với $0{,}228066$ s (tăng tốc $19{,}2$ lần).
 \end{itemize}
 
 \begin{figure}[H]
@@ -509,9 +527,8 @@ Trong thí nghiệm đo hiệu năng \texttt{bench\_shipper} trên bản đồ l
     \caption{So sánh thời gian phân công shipper: 1 lần Dijkstra ngược vs $K$ lần Dijkstra}
 \end{figure}
 
-Quan sát Hình 2.2 cho thấy đường biểu diễn của phương án chạy $K$ lần Dijkstra tăng dốc tuyến tính khi số lượng shipper $K$ tăng lên, trong khi đường của phương án 1 lần Dijkstra ngược dừng sớm gần như nằm sát trục hoành và không bị ảnh hưởng đáng kể bởi $K$. Nhờ kết quả này, hệ thống có thể mở rộng quy mô đội ngũ tài xế mà không làm chậm khâu điều phối.
+Quan sát Hình 2.2 cho thấy đường nét đứt (ký hiệu vuông) của phương án chạy $K$ lần Dijkstra tăng dốc tuyến tính khi số lượng shipper $K$ tăng từ $5$ lên $50$, trong khi đường nét liền (ký hiệu tròn) của phương án chạy $1$ lần Dijkstra ngược gần như đi ngang ổn định quanh $0{,}01$ giây và không bị phình to theo quy mô đội xe.
 
-% ===================================================================== TASK 4
 \section{Task 4: Lập lộ trình giao nhiều điểm -- TSP}
 \subsection{Bài toán và yêu cầu}
 Trong thực tế giao hàng chặng cuối, một shipper thường mang đồng thời nhiều đơn hàng thuộc một lô (\texttt{batch}) và cần đi qua toàn bộ các điểm giao trong cùng một chuyến. Nếu thứ tự ghé thăm không hợp lý, tổng quãng đường di chuyển và thời gian giao hàng có thể tăng lên đáng kể.
@@ -524,7 +541,7 @@ Bài toán đặt ra cho mô-đun \texttt{route\_planner.py} là:
 \end{itemize}
 
 \subsection{So sánh cách làm và lựa chọn thuật toán}
-Bài toán tìm chu trình ngắn nhất đi qua tất cả các điểm đúng một lần là bài toán Người du lịch (\textit{Traveling Salesperson Problem -- TSP}), thuộc lớp bài toán NP-khó. Do không có thuật toán thời gian đa thức để tìm nghiệm tối ưu tuyệt đối cho mọi kích thước $N$, nhóm lựa chọn \textbf{chiến lược lai (Hybrid)} kết hợp hai phương pháp được so sánh trong Bảng 2.4.
+Bài toán tìm chu trình ngắn nhất đi qua tất cả các điểm đúng một lần là bài toán Người du lịch (\textit{Traveling Salesperson Problem -- TSP}), thuộc lớp bài toán NP-khó~\cite{nguyenducnghia2023}. Do không có thuật toán thời gian đa thức để tìm nghiệm tối ưu tuyệt đối cho mọi kích thước $N$, nhóm lựa chọn \textbf{chiến lược lai (Hybrid)} kết hợp hai phương pháp được so sánh trong Bảng 2.4.
 
 \begin{table}[H]
     \centering
@@ -602,6 +619,9 @@ else:
 \end{lstlisting}
 
 \subsection{Kết quả thử nghiệm và đánh giá}
+
+\textbf{Ví dụ minh họa}: Khi chạy \texttt{plan\_multi\_stop\_route(g, 0, [3, 6, 9, 29])} trên bản đồ \texttt{data/map\_hanoi\_realistic.txt} (xuất phát từ kho Ngã Tư Vọng qua $4$ điểm: Ô Chợ Dừa, Trần Duy Hưng, Cầu Giấy và Hồ Hoàn Kiếm), do $N = 4 \le 12$ nên hệ thống tự động chọn Held-Karp DP và trả về thứ tự tối ưu: \texttt{kho -> 29 -> 9 -> 6 -> 3 -> kho}.
+
 Kiểm thử đúng đắn \texttt{route\_planner.run\_tests()} đã đối chiếu nghiệm của hàm \texttt{tsp\_dynamic\_programming} với \texttt{brute\_force\_tsp} tại $N = 6$ (cho cả chu trình khép kín và hở), kiểm tra cơ chế gộp điểm trùng, nối chặng \texttt{full\_path} khớp đúng \texttt{total\_cost} và xử lý đỉnh không tới được đều cho kết quả \textbf{ĐẠT}. Kết quả benchmark \texttt{bench\_tsp} trên bản đồ lưới $32 \times 32$ được trình bày trong Bảng 2.5 và Hình 2.3.
 
 \begin{table}[H]
@@ -614,11 +634,11 @@ Kiểm thử đúng đắn \texttt{route\_planner.run\_tests()} đã đối chi�
         \hline
         4 & 0,00003 & 0,000004 & 3,64 & 11,17 \\
         \hline
-        6 & 0,00017 & 0,000005 & 4,34 & 12,28 \\
+        6 & 0,00015 & 0,000005 & 4,34 & 12,28 \\
         \hline
-        8 & 0,00107 & 0,000007 & 5,38 & 8,23 \\
+        8 & 0,00094 & 0,000007 & 5,38 & 8,23 \\
         \hline
-        10 & 0,00760 & 0,000009 & 9,80 & 14,28 \\
+        10 & 0,00777 & 0,000014 & 9,80 & 14,28 \\
         \hline
     \end{tabular}
 \end{table}
@@ -629,7 +649,10 @@ Kiểm thử đúng đắn \texttt{route\_planner.run\_tests()} đã đối chi�
     \caption{So sánh thời gian chạy TSP: Held-Karp DP và Tham lam Nearest Neighbor}
 \end{figure}
 
-Số liệu thực nghiệm cho thấy trong vùng $N \le 10$, Held-Karp chỉ mất dưới $8$ ms và luôn đạt nghiệm tối ưu, trong khi Tham lam có sai lệch trung bình từ $3{,}64\%$ đến $9{,}80\%$ (và có thể lên tới $14{,}28\%$). Khi mở rộng lên $N = 50$ và $N = 100$ điểm, Tham lam chỉ mất $0{,}00020$ s (chi phí $280{,}9$) và $0{,}00063$ s (chi phí $449{,}6$). Trên biểu đồ trục logarit ở Hình 2.3, thời gian của Held-Karp DP tăng theo đường thẳng (tương ứng tăng trưởng hàm mũ $O(N^2 \cdot 2^N)$), trong khi đường của Nearest Neighbor gần như đi ngang ở mức $10^{-5}$ giây. Điều này chứng minh việc chuyển sang Tham lam khi $N > 12$ là hoàn toàn hợp lý.
+Số liệu thực nghiệm cho thấy trong vùng $N \le 10$, Held-Karp chỉ mất dưới $8$ ms và luôn đạt nghiệm tối ưu, trong khi Tham lam có sai lệch trung bình từ $3{,}64\%$ đến $9{,}80\%$ (và có thể lên tới $14{,}28\%$). Khi mở rộng lên $N = 50$ và $N = 100$ điểm, Tham lam chỉ mất $0{,}00008$ s (chi phí $280{,}9$) và $0{,}00033$ s (chi phí $449{,}6$). Trên biểu đồ trục logarit ở Hình 2.3, đường nét liền (ký hiệu tròn) của Held-Karp DP tăng theo đường thẳng (tương ứng tăng trưởng hàm mũ $O(N^2 \cdot 2^N)$), trong khi đường nét đứt (ký hiệu vuông) của Nearest Neighbor gần như đi ngang ở mức $10^{-5}$ giây. Điều này chứng minh việc chuyển sang Tham lam khi $N > 12$ là hoàn toàn hợp lý.
+
+Khi chạy thử nghiệm thực tế trên $6$ nút giao thuộc bản đồ Hà Nội (\texttt{[3, 7, 11, 22, 25, 29]}) xuất phát từ kho Ngã Tư Vọng (\texttt{0}), thuật toán Held-Karp tìm được chu trình tối ưu \texttt{kho -> 22 -> 7 -> 11 -> 3 -> 29 -> 25 -> kho} với tổng quãng đường \textbf{38,40 km}. Trong khi đó, Tham lam Nearest Neighbor chọn điểm gần kho ban đầu trước nên đi theo thứ tự \texttt{kho -> 3 -> 29 -> 25 -> 22 -> 7 -> 11 -> kho}, tổng quãng đường lên tới \textbf{43,00 km} (dài hơn $4{,}60$ km).
+
 
 % ===================================================================== TASK 5
 \section{Task 5: Hàng đợi xử lý đơn hàng}
@@ -637,9 +660,9 @@ Số liệu thực nghiệm cho thấy trong vùng $N \le 10$, Held-Karp chỉ m
 Trong hoạt động giao hàng nội thành, các đơn hàng được tạo liên tục với nhiều gói dịch vụ khác nhau như giao Hỏa tốc (mức $3$), giao Nhanh (mức $2$) và giao Tiêu chuẩn (mức $1$). Mô-đun \texttt{order\_queue.py} chịu trách nhiệm tiếp nhận danh sách đơn hàng từ tệp CSV (hoặc từ hàm sinh mẫu), phân loại và rút đơn điều phối sao cho các đơn có mức độ ưu tiên cao luôn được xử lý trước đơn tiêu chuẩn. Trong trường hợp nhiều đơn có cùng mức độ ưu tiên, hệ thống phải đảm bảo tính công bằng bằng cách phục vụ đơn tạo sớm hơn trước (FIFO).
 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
-Nếu chỉ dùng danh sách \texttt{list} thông thường của Python để cài đặt hàng đợi FIFO bằng lệnh \texttt{list.pop(0)}, mỗi lần lấy một đơn ở đầu mảng sẽ buộc Python phải dịch chuyển toàn bộ $n - 1$ phần tử phía sau về trước, dẫn đến chi phí $O(n)$ cho một thao tác và $O(n^2)$ khi xử lý hàng chục nghìn đơn. Tương tự, đối với hàng đợi ưu tiên, việc giữ một mảng luôn được sắp xếp (Sorted Array) sẽ tốn $O(n)$ mỗi lần chèn đơn mới, còn việc lưu mảng thường và quét tìm phần tử ưu tiên nhất sẽ tốn $O(n)$ mỗi lần rút đơn.
+Theo nguyên lý cấu trúc dữ liệu tuyến tính~\cite{vuthanhnam2025}, nếu chỉ dùng danh sách \texttt{list} thông thường của Python để cài đặt hàng đợi FIFO bằng lệnh \texttt{list.pop(0)}, mỗi lần lấy một đơn ở đầu mảng sẽ buộc Python phải dịch chuyển toàn bộ $n - 1$ phần tử phía sau về trước, dẫn đến chi phí $O(n)$ cho một thao tác và $O(n^2)$ khi xử lý hàng chục nghìn đơn. Tương tự, đối với hàng đợi ưu tiên, việc giữ một mảng luôn được sắp xếp (Sorted Array) sẽ tốn $O(n)$ mỗi lần chèn đơn mới, còn việc lưu mảng thường và quét tìm phần tử ưu tiên nhất sẽ tốn $O(n)$ mỗi lần rút đơn.
 
-Để giải quyết triệt để hai vấn đề trên, nhóm kết hợp hai cấu trúc dữ liệu tự cài đặt bên trong bộ điều phối \texttt{OrderDispatcher}:
+Vận dụng kiến thức về danh sách liên kết và cây đống nhị phân~\cite{vuthanhnam2025}, nhóm kết hợp hai cấu trúc dữ liệu tự cài đặt bên trong bộ điều phối \texttt{OrderDispatcher}:
 \begin{itemize}
     \item \textbf{\texttt{StandardOrderQueue} (Danh sách liên kết đơn có \texttt{head} và \texttt{tail})}: Dùng cho đơn Tiêu chuẩn (\texttt{priority\_level = 1}), đảm bảo thao tác thêm vào cuối và lấy ra ở đầu đều đạt $O(1)$ tuyệt đối.
     \item \textbf{\texttt{PriorityOrderQueue} (Binary Max-Heap trên mảng)}: Dùng cho các đơn có mức ưu tiên từ ngưỡng \texttt{EXPRESS\_THRESHOLD = 2} trở lên (gồm Nhanh và Hỏa tốc), giúp cả thao tác thêm đơn và rút đơn ưu tiên nhất chỉ tốn $O(\log n)$, gọn nhẹ và hiệu quả hơn cây tìm kiếm nhị phân cân bằng.
@@ -689,13 +712,13 @@ Kiểm thử đúng đắn \texttt{order\_queue.run\_tests()} xác nhận tính 
         \hline
         \textbf{$n$} & \textbf{Heap (s)} & \textbf{Duyệt mảng (s)} & \textbf{$n$} & \textbf{Liên kết (s)} & \textbf{\texttt{list.pop(0)} (s)} \\
         \hline
-        1000 & 0,0023 & 0,0355 & 10000 & 0,0030 & 0,1365 \\
+        1000 & 0,0024 & 0,0514 & 10000 & 0,0026 & 0,0632 \\
         \hline
-        2000 & 0,0046 & 0,1444 & 50000 & 0,0141 & 1,4205 \\
+        2000 & 0,0092 & 0,2434 & 50000 & 0,0205 & 0,8077 \\
         \hline
-        5000 & 0,0155 & 0,8625 & -- & -- & -- \\
+        5000 & 0,0138 & 1,1351 & -- & -- & -- \\
         \hline
-        20000 & 0,0896 & quá chậm & -- & -- & -- \\
+        20000 & 0,1267 & quá chậm & -- & -- & -- \\
         \hline
     \end{tabular}
 \end{table}
@@ -708,7 +731,7 @@ Kiểm thử đúng đắn \texttt{order\_queue.run\_tests()} xác nhận tính 
     \caption{Hiệu năng hàng đợi ưu tiên (trái) và hàng đợi FIFO liên kết (phải)}
 \end{figure}
 
-Hai biểu đồ tại Hình 2.4 minh họa rõ sự tách biệt về tốc độ giữa các cấu trúc dữ liệu: với hàng đợi ưu tiên, Binary Heap xử lý $20.000$ đơn chỉ trong $0{,}0896$ s (trong khi quét mảng trở nên quá chậm sau mốc $5.000$ đơn); còn với hàng đợi FIFO ở mốc $50.000$ đơn, danh sách liên kết $O(1)$ đi gần sát trục hoành ($0{,}0141$ s) và nhanh hơn khoảng $100$ lần so với \texttt{list.pop(0)} ($1{,}4205$ s).
+Hai biểu đồ tại Hình 2.4 minh họa rõ sự tách biệt về tốc độ giữa các cấu trúc dữ liệu (phân biệt rõ qua đường nét liền dấu tròn và đường nét đứt dấu vuông): với hàng đợi ưu tiên, Binary Heap xử lý $20.000$ đơn chỉ trong $0{,}1267$ s (trong khi quét mảng trở nên quá chậm sau mốc $5.000$ đơn); còn với hàng đợi FIFO ở mốc $50.000$ đơn, danh sách liên kết $O(1)$ đi gần sát trục hoành ($0{,}0205$ s) và nhanh hơn gần $40$ lần so với \texttt{list.pop(0)} ($0{,}8077$ s).
 
 % ===================================================================== TASK 6
 \section{Task 6: Tối ưu tải trọng và xếp hàng lên xe}
@@ -720,7 +743,7 @@ Trong quá trình điều phối một chuyến xe, thùng hàng của shipper l
 \end{enumerate}
 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
-Đối với bài toán chọn tải trọng, mỗi đơn hàng chỉ có thể chọn nguyên vẹn hoặc bỏ qua (không thể chia nhỏ bưu kiện), nên đây chính là bài toán \textbf{Cái túi 0/1 (0/1 Knapsack Problem)}. Phương pháp Tham lam (\texttt{knapsack\_greedy}) sắp xếp theo tỷ lệ giá trị trên khối lượng \texttt{value / weight} tuy chạy nhanh trong $O(N\log N)$ nhưng chỉ đảm bảo tối ưu cho bài toán cái túi phân số và có thể bỏ sót nghiệm tốt hơn ở dạng 0/1. Trong khi đó, phương pháp Vét cạn (\texttt{knapsack\_brute\_force}) thử toàn bộ $2^N$ tập con lại bùng nổ thời gian khi $N > 20$. Do đó, nhóm chọn \textbf{Quy hoạch động Cái túi 0/1 (\texttt{knapsack\_01})} làm giải pháp chính để luôn thu được nghiệm tối ưu tuyệt đối.
+Đối với bài toán chọn tải trọng, mỗi đơn hàng chỉ có thể chọn nguyên vẹn hoặc bỏ qua (không thể chia nhỏ bưu kiện), nên đây chính là bài toán \textbf{Cái túi 0/1 (0/1 Knapsack Problem)} được giải bằng phương pháp quy hoạch động~\cite{nguyenducnghia2023}. Phương pháp Tham lam (\texttt{knapsack\_greedy}) sắp xếp theo tỷ lệ giá trị trên khối lượng \texttt{value / weight} tuy chạy nhanh trong $O(N\log N)$ nhưng chỉ đảm bảo tối ưu cho bài toán cái túi phân số và có thể bỏ sót nghiệm tốt hơn ở dạng 0/1. Trong khi đó, phương pháp Vét cạn (\texttt{knapsack\_brute\_force}) thử toàn bộ $2^N$ tập con lại bùng nổ thời gian khi $N > 20$. Do đó, nhóm chọn \textbf{Quy hoạch động Cái túi 0/1 (\texttt{knapsack\_01})} làm giải pháp chính để luôn thu được nghiệm tối ưu tuyệt đối.
 
 Đối với việc bốc xếp hàng hóa lên thùng xe, nếu dùng hàng đợi FIFO thì kiện hàng đẩy vào trước lại phải lấy ra trước, trái ngược với cấu trúc vật lý một cửa của thùng xe. Chính vì vậy, nhóm tự cài đặt cấu trúc \textbf{Ngăn xếp \texttt{CustomStack}} bằng danh sách liên kết đơn hoạt động theo cơ chế LIFO (vào sau ra trước).
 
@@ -771,18 +794,21 @@ Kiểm thử \texttt{truck\_loading.run\_tests()} xác nhận các thao tác LIF
         \hline
         \textbf{$N$ đơn} & \textbf{DP (s)} & \textbf{Giá trị DP} & \textbf{Giá trị Tham lam} & \textbf{Vét cạn (s)} \\
         \hline
-        10 & 0,0040 & 610 & 610 & 0,0002 \\
+        10 & 0,0027 & 610 & 610 & 0,0002 \\
         \hline
-        20 & 0,0068 & 913 & 913 & 0,2288 \\
+        20 & 0,0093 & 913 & 913 & 0,2375 \\
         \hline
-        30 & 0,0148 & 1825 & 1825 & -- \\
+        30 & 0,0129 & 1825 & 1825 & -- \\
         \hline
-        100 & 0,0467 & 2538 & 2516 & -- \\
+        100 & 0,0340 & 2538 & 2516 & -- \\
         \hline
     \end{tabular}
 \end{table}
 
 Từ Bảng 2.7, ở mốc $N = 20$ đơn, thuật toán vét cạn tốn tới $0{,}2288$ s (chậm hơn DP trên $33$ lần); khi $N$ tăng lên $100$ đơn, phương pháp Tham lam chỉ đạt tổng giá trị $2516$, thấp hơn nghiệm tối ưu $2538$ của Quy hoạch động trong khi DP vẫn hoàn tất chỉ trong $0{,}0467$ s. Ngoài ra, trong bài thử mô phỏng $30$ đơn trên xe tải $500$ kg, \texttt{knapsack\_01} đã chọn được $22$ đơn với tổng giá trị $320$ và tổng khối lượng $499{,}5$ kg, khai thác sát giới hạn tải trọng mà vẫn tuyệt đối an toàn.
+
+Khi thử nghiệm trực tiếp trên $5$ đơn đầu tiên của tệp \texttt{data/test\_orders\_10.csv} với tải trọng xe giới hạn $50$ kg, phương pháp Tham lam chọn \texttt{['ORD004', 'ORD001', 'ORD002']} đạt tổng giá trị \textbf{1470} ($35{,}5$ kg), trong khi \texttt{knapsack\_01} chọn \texttt{['ORD001', 'ORD004', 'ORD005']} đạt tổng giá trị \textbf{1560} ($46{,}0$ kg, cao hơn $90$ điểm). Sau khi lập lộ trình giao các đơn này trên bản đồ Hà Nội theo thứ tự \texttt{ORD004 (nút 10) -> ORD001 (nút 3) -> ORD005 (nút 2)}, hàm \texttt{load\_truck\_for\_route} đẩy ngược từ \texttt{ORD005} đến \texttt{ORD004} để đỉnh của \texttt{CustomStack} (cửa thùng xe) luôn sẵn sàng giao đúng thứ tự \texttt{['ORD004', 'ORD001', 'ORD005']}.
+
 
 % ===================================================================== TASK 7
 \section{Task 7: Tra cứu và theo dõi trạng thái đơn}
@@ -792,7 +818,7 @@ Trong suốt quá trình một đơn hàng đi qua hàng đợi, được phân 
 \subsection{So sánh cách làm và lựa chọn cấu trúc dữ liệu}
 Nếu lưu toàn bộ đơn hàng trong một mảng hoặc danh sách liên kết thông thường, thao tác tra cứu theo chuỗi \texttt{order\_id} sẽ phải quét tuyến tính với chi phí $O(N)$, trở nên chậm chạp khi số lượng đơn tích lũy lên hàng chục nghìn. Nếu dùng cây tìm kiếm nhị phân cân bằng (AVL hoặc Red-Black Tree), tốc độ tra cứu cải thiện lên $O(\log N)$ nhưng việc cài đặt các phép xoay cây phức tạp không cần thiết khi hệ thống chỉ tra cứu theo khóa đẳng thức.
 
-Chính vì vậy, theo đúng yêu cầu tự cài đặt cấu trúc dữ liệu (không dùng kiểu \texttt{dict} sẵn có của Python làm kho lưu trữ chính), nhóm đã thiết kế kết hợp hai cấu trúc trong \texttt{order\_tracking.py}:
+Dựa trên cơ sở lý thuyết về bảng băm và danh sách liên kết~\cite{vuthanhnam2025, nguyenducnghia2023} (không dùng kiểu \texttt{dict} sẵn có của Python làm kho lưu trữ chính), nhóm đã thiết kế kết hợp hai cấu trúc trong \texttt{order\_tracking.py}:
 \begin{itemize}
     \item \textbf{Bảng băm nối kết (\texttt{CustomHashTable} -- Separate Chaining)}: Ánh xạ khóa \texttt{order\_id} tới đối tượng \texttt{TrackedOrder}, đạt thời gian tra cứu kỳ vọng $O(1)$ và dễ dàng cài đặt phép xóa cũng như thống kê va chạm.
     \item \textbf{Danh sách liên kết đơn (\texttt{StatusHistory})}: Lưu chuỗi các mốc sự kiện \texttt{StatusNode} của riêng từng đơn với hai con trỏ \texttt{head} và \texttt{tail}, giúp ghi nhận trạng thái mới ở cuối danh sách trong $O(1)$ mà vẫn bảo toàn thứ tự thời gian bất biến.
@@ -811,7 +837,7 @@ Hoạt động của bảng băm và cơ chế kiểm soát luồng trạng thá
 Về độ phức tạp, thao tác tính hàm băm tốn $O(L)$ với $L$ là độ dài chuỗi mã đơn (coi như hằng số vì mã đơn ngắn). Các thao tác \texttt{put}, \texttt{get}, \texttt{contains} và \texttt{remove} trên \texttt{CustomHashTable} đều đạt độ phức tạp $O(1)$ kỳ vọng ($O(N)$ trong trường hợp xấu nhất nếu mọi khóa băm trùng vào cùng một ô). Phép \texttt{\_resize} tốn $O(N)$ nhưng chỉ xảy ra mỗi khi số lượng phần tử tăng gấp đôi, do đó chi phí khấu hao của mỗi lần \texttt{put} vẫn là $O(1)$. Trên \texttt{StatusHistory}, \texttt{append\_status} và \texttt{current\_status} đạt $O(1)$, còn \texttt{get\_full\_history} tốn $O(K)$ với $K$ là số lần đổi trạng thái của đơn.
 
 \subsection{Giải thích mã nguồn cài đặt}
-Một điểm tối ưu đáng chú ý trong thiết kế lớp \texttt{HashNode} là việc lưu trữ sẵn thuộc tính \texttt{hash\_code}. Nhờ vậy, khi \texttt{CustomHashTable.\_resize} chạy lại để phân phối các nút vào bảng mới, chương trình chỉ cần thực hiện phép chia dư \texttt{node.hash\_code \% new\_capacity} mà không phải tính lại hàm băm chuỗi từ đầu. Đoạn mã dưới đây trình bày hàm băm Horner và thao tác chèn/cập nhật trong \texttt{CustomHashTable}:
+Dựa trên kỹ thuật bảng băm nối kết~\cite{vuthanhnam2025}, một điểm tối ưu đáng chú ý trong thiết kế lớp \texttt{HashNode} là việc lưu trữ sẵn thuộc tính \texttt{hash\_code}. Nhờ vậy, khi \texttt{CustomHashTable.\_resize} chạy lại để phân phối các nút vào bảng mới, chương trình chỉ cần thực hiện phép chia dư \texttt{node.hash\_code \% new\_capacity} mà không phải tính lại hàm băm chuỗi từ đầu. Đoạn mã dưới đây trình bày hàm băm Horner và thao tác chèn/cập nhật trong \texttt{CustomHashTable}:
 
 \begin{lstlisting}[caption={Hàm băm Horner và phương thức \texttt{put} trong \texttt{order\_tracking.py}}]
 @staticmethod
@@ -853,11 +879,11 @@ Hàm \texttt{order\_tracking.run\_tests()} đã kiểm thử đầy đủ các t
         \hline
         \textbf{$N$ đơn} & \textbf{Bảng băm (s)} & \textbf{Tuyến tính (s)} & \textbf{Hệ số tải $\alpha$} & \textbf{Chuỗi tối đa} & \textbf{Va chạm} \\
         \hline
-        1000 & 0,00036 & 0,0042 & 0,488 & 4 & 200 \\
+        1000 & 0,00014 & 0,0018 & 0,488 & 4 & 200 \\
         \hline
-        10000 & 0,00029 & 0,0295 & 0,610 & 5 & 2416 \\
+        10000 & 0,00026 & 0,0188 & 0,610 & 5 & 2416 \\
         \hline
-        30000 & 0,00035 & 0,0759 & 0,458 & 6 & 5468 \\
+        30000 & 0,00026 & 0,0691 & 0,458 & 6 & 5468 \\
         \hline
     \end{tabular}
 \end{table}
@@ -868,7 +894,7 @@ Hàm \texttt{order\_tracking.run\_tests()} đã kiểm thử đầy đủ các t
     \caption{So sánh thời gian tra cứu 200 mã đơn: Bảng băm và tìm kiếm tuyến tính}
 \end{figure}
 
-Nhìn vào Bảng 2.8 và đồ thị log--log tại Hình 2.5, khi số lượng đơn $N$ tăng gấp $30$ lần (từ $1.000$ lên $30.000$), thời gian tra cứu của tìm kiếm tuyến tính tăng tỷ lệ thuận lên $0{,}0759$ s, trong khi đường của \texttt{CustomHashTable} gần như đi ngang và giữ ổn định quanh mức $0{,}00035$ s (nhanh hơn trên $200$ lần ở mốc $30.000$ đơn). Nhờ cơ chế tái băm ở ngưỡng $0{,}75$ và hàm băm Horner phân bố tốt, hệ số tải $\alpha$ luôn được giữ an toàn ($0{,}458$--$0{,}610$) và chuỗi va chạm dài nhất ở mốc $30.000$ đơn chỉ có $6$ phần tử.
+Nhìn vào Bảng 2.8 và đồ thị log--log tại Hình 2.5, khi số lượng đơn $N$ tăng gấp $30$ lần (từ $1.000$ lên $30.000$), đường nét đứt (ký hiệu vuông) của tìm kiếm tuyến tính tăng tỷ lệ thuận lên $0{,}0691$ s, trong khi đường nét liền (ký hiệu tròn) của \texttt{CustomHashTable} gần như đi ngang và giữ ổn định quanh mức $0{,}00026$ s (nhanh hơn trên $260$ lần ở mốc $30.000$ đơn). Nhờ cơ chế tái băm ở ngưỡng $0{,}75$ và hàm băm Horner phân bố tốt, hệ số tải $\alpha$ luôn được giữ an toàn ($0{,}458$--$0{,}610$) và chuỗi va chạm dài nhất ở mốc $30.000$ đơn chỉ có $6$ phần tử.
 
 % ===================================================================== TICH HOP
 \section{Tích hợp toàn hệ thống và đánh giá chung}
@@ -900,7 +926,7 @@ Trước hết, thay vì phụ thuộc vào các thư viện có sẵn như \tex
 \subsection{Về mặt kiểm thử và đánh giá hiệu năng thực nghiệm}
 Bên cạnh việc xây dựng chương trình chính \texttt{main.py} tích hợp trơn tru cả bảy mô-đun và xử lý được các tình huống ngoại lệ (như mã đơn trùng, dòng CSV sai định dạng, đơn quá tải trọng hay địa điểm không có đường đi), nhóm còn hoàn thiện bộ kiểm thử tự động trong \texttt{test.py}. Kết quả chạy kiểm thử đúng đắn đều đạt trạng thái \textbf{ĐẠT} ở toàn bộ bảy mô-đun thành phần cũng như bài kiểm thử tích hợp đầu--cuối.
 
-Hơn thế nữa, các thí nghiệm đo hiệu năng trên nhiều quy mô dữ liệu khác nhau đã mang lại những minh chứng định lượng rõ ràng cho lý thuyết độ phức tạp. Chẳng hạn, ở bản đồ $2025$ đỉnh, thuật toán Dijkstra dùng Min-Heap nhanh hơn khoảng $24$ lần so với quét tuyến tính; với $50.000$ đơn hàng FIFO, danh sách liên kết nhanh hơn khoảng $100$ lần so với \texttt{list.pop(0)}; ở bài toán phân công $50$ shipper, chạy một lần Dijkstra ngược dừng sớm đạt tốc độ vượt trội hơn $4.000$ lần so với chạy $K$ lần từ từng tài xế; và bảng băm vẫn duy trì thời gian tra cứu $200$ khóa ở mức $0{,}00035$ giây ngay cả khi tập dữ liệu tăng lên $30.000$ đơn hàng. Bên cạnh đó, phép so sánh thực nghiệm giữa Held-Karp DP và Tham lam Nearest Neighbor cũng giúp nhóm xác định được ngưỡng chuyển đổi \texttt{exact\_limit = 12} hợp lý, cân bằng giữa chất lượng lộ trình và tốc độ xử lý.
+Hơn thế nữa, các thí nghiệm đo hiệu năng trên nhiều quy mô dữ liệu khác nhau đã mang lại những minh chứng định lượng rõ ràng cho lý thuyết độ phức tạp. Chẳng hạn, ở bản đồ $2025$ đỉnh, thuật toán Dijkstra dùng Min-Heap nhanh hơn khoảng $23$ lần so với quét tuyến tính; với $50.000$ đơn hàng FIFO, danh sách liên kết nhanh hơn gần $40$ lần so với \texttt{list.pop(0)}; ở bài toán phân công $50$ shipper, chạy một lần Dijkstra ngược đạt tốc độ nhanh hơn $19{,}2$ lần so với chạy $K$ lần từ từng tài xế; và bảng băm vẫn duy trì thời gian tra cứu $200$ khóa ở mức $0{,}00026$ giây ngay cả khi tập dữ liệu tăng lên $30.000$ đơn hàng. Bên cạnh đó, phép so sánh thực nghiệm giữa Held-Karp DP và Tham lam Nearest Neighbor cũng giúp nhóm xác định được ngưỡng chuyển đổi \texttt{exact\_limit = 12} hợp lý, cân bằng giữa chất lượng lộ trình và tốc độ xử lý.
 
 \subsection{Về mặt thử nghiệm mô phỏng gần với bối cảnh thực tế}
 Ngoài các bản đồ dạng lưới dùng để đo hiệu năng ở quy mô lớn (\texttt{map\_medium.txt} với $225$ đỉnh và \texttt{map\_large.txt} với $2.500$ đỉnh), nhóm còn chủ động xây dựng thêm một bản đồ mô phỏng mạng lưới giao thông nội thành Hà Nội trong phạm vi đường Vành đai 3 (\texttt{data/map\_hanoi\_realistic.txt}). Nhằm giữ cho mô hình vừa sức với phạm vi học thuật và tập trung vào bài toán định tuyến cốt lõi, bản đồ đã lược bỏ các ngõ nhỏ và ngõ cụt, chỉ mô hình hóa $41$ nút giao thông trọng điểm cùng $107$ cung đường có hướng nối giữa các trục đường chính. Cụ thể, tệp bản đồ bao gồm trục Vành đai 3 (Phạm Văn Đồng -- Phạm Hùng -- Khuất Duy Tiến -- Nguyễn Xiển), trục Bắc -- Nam (Giải Phóng -- Lê Duẩn -- Bà Triệu -- Phố Huế), trục Vành đai 2 (Trường Chinh -- Láng -- Bưởi -- Lạc Long Quân -- Minh Khai), trục Đông -- Tây (Xã Đàn -- Ô Chợ Dừa -- Láng Hạ -- Trần Duy Hưng -- Nguyễn Trãi), cũng như khu vực Cầu Giấy -- Kim Mã -- Hoàn Kiếm và Hồ Tây -- Ba Đình, với kho trung tâm đặt tại nút giao Ngã Tư Vọng.
@@ -988,5 +1014,7 @@ project-root/
         |-- BC_Nhom_2.pdf         # Tep PDF dau ra
         +-- images/               # Anh bieu do nhung vao bao cao
 \end{verbatim}
+
+\noindent\textbf{Kho lưu trữ mã nguồn (GitHub):} \url{https://github.com/vietanhnguyen1050/-MI3060-Nhom-2-C-3---174348.git}
 
 \end{document}
