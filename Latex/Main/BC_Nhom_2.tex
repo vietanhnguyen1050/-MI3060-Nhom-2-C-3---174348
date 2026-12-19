@@ -467,6 +467,18 @@ Từ số liệu ở Bảng 2.3 và đường đồ thị trên trục logarit t
     \item \textbf{Chiều về (\texttt{29 -> 0})}: Do phố Huế và Bà Triệu là hai tuyến một chiều ngược hướng nhau, thuật toán không đi ngược chiều về lại Phố Huế mà tự động điều hướng vòng qua \texttt{Ngã Tư Bà Triệu - Trần Hưng Đạo -> Trần Khát Chân - Phố Huế -> Bạch Mai -> Ngã Tư Vọng} với tổng độ dài \textbf{4,60 km}.
 \end{itemize}
 
+\subsection{Ví dụ minh họa chạy từng bước}
+Xét một bản đồ vô hướng nhỏ gồm $5$ đỉnh $\{0, 1, 2, 3, 4\}$ (trong đó đỉnh $0$ là kho và cần tìm đường ngắn nhất tới đỉnh $4$) với các cạnh có trọng số: $(0,1,2)$, $(0,2,5)$, $(1,2,1)$, $(1,3,6)$, $(2,3,2)$, $(2,4,7)$ và $(3,4,3)$. Các bước thuật toán Dijkstra với \texttt{CustomMinHeap} diễn ra như sau:
+\begin{enumerate}
+    \item \textbf{Khởi tạo}: Gán \texttt{dist = [0, $\infty$, $\infty$, $\infty$, $\infty$]}, \texttt{prev = [-1, -1, -1, -1, -1]}, \texttt{done = [F, F, F, F, F]} và đẩy $(0, 0)$ vào heap.
+    \item \textbf{Bước 1 -- Rút $(0, 0)$}: Chốt đỉnh $0$ (\texttt{done[0] = T}). Thư giãn hai cạnh kề: cập nhật \texttt{dist[1] = 2} (\texttt{prev[1] = 0}) và \texttt{dist[2] = 5} (\texttt{prev[2] = 0}); đẩy $(2, 1)$ và $(5, 2)$ vào heap.
+    \item \textbf{Bước 2 -- Rút $(2, 1)$}: Chốt đỉnh $1$. Xét đỉnh kề $2$: vì $2 + 1 = 3 < \mathrm{dist}[2] = 5$, cập nhật \texttt{dist[2] = 3}, \texttt{prev[2] = 1} và đẩy $(3, 2)$ vào heap. Xét đỉnh kề $3$: cập nhật \texttt{dist[3] = 2 + 6 = 8}, \texttt{prev[3] = 1} và đẩy $(8, 3)$ vào heap.
+    \item \textbf{Bước 3 -- Rút $(3, 2)$}: Chốt đỉnh $2$. Thư giãn đỉnh kề $3$: vì $3 + 2 = 5 < \mathrm{dist}[3] = 8$, cập nhật \texttt{dist[3] = 5}, \texttt{prev[3] = 2} và đẩy $(5, 3)$. Thư giãn đỉnh kề $4$: cập nhật \texttt{dist[4] = 3 + 7 = 10}, \texttt{prev[4] = 2} và đẩy $(10, 4)$.
+    \item \textbf{Bước 4 -- Rút $(5, 2)$}: Vì \texttt{done[2]} đã là \texttt{True}, bản ghi cũ này bị bỏ qua ngay nhờ kỹ thuật xóa lười.
+    \item \textbf{Bước 5 -- Rút $(5, 3)$}: Chốt đỉnh $3$. Thư giãn đỉnh kề $4$: vì $5 + 3 = 8 < \mathrm{dist}[4] = 10$, cập nhật \texttt{dist[4] = 8}, \texttt{prev[4] = 3} và đẩy $(8, 4)$.
+    \item \textbf{Bước 6 -- Rút $(8, 4)$}: Gặp đúng đỉnh đích \texttt{target = 4}, thuật toán dừng sớm. Truy vết ngược theo mảng \texttt{prev} ($4 \leftarrow 3 \leftarrow 2 \leftarrow 1 \leftarrow 0$) thu được đường đi ngắn nhất là $0 \rightarrow 1 \rightarrow 2 \rightarrow 3 \rightarrow 4$ với tổng độ dài $8$.
+\end{enumerate}
+
 
 % ===================================================================== TASK 3
 \section{Task 3: Phân công shipper gần nhất}
@@ -527,6 +539,19 @@ Kiểm thử chức năng phân công shipper trong \texttt{test.py} (\texttt{te
 \end{figure}
 
 Quan sát Hình 2.2 cho thấy đường nét đứt (ký hiệu vuông) của phương án chạy $K$ lần Dijkstra tăng dốc tuyến tính khi số lượng shipper $K$ tăng từ $5$ lên $50$, trong khi đường nét liền (ký hiệu tròn) của phương án chạy $1$ lần Dijkstra ngược gần như đi ngang ổn định quanh $0{,}01$ giây và không bị phình to theo quy mô đội xe.
+
+\subsection{Ví dụ minh họa chạy từng bước}
+Xét mạng lưới gồm $5$ đỉnh $\{0, 1, 2, 3, 4\}$ với các cạnh $(0,1,2)$, $(0,2,4)$, $(1,3,1)$, $(2,3,3)$, $(3,4,2)$. Giả sử có đơn hàng cần lấy tại kho (đỉnh $0$) và đội xe có $3$ shipper đang rảnh: \texttt{SHP\_01} đứng tại đỉnh $3$, \texttt{SHP\_02} đứng tại đỉnh $4$, và \texttt{SHP\_03} đứng tại đỉnh $2$. Hàm \texttt{find\_nearest\_shipper\_dijkstra} xử lý từng bước như sau:
+\begin{enumerate}
+    \item \textbf{Chạy Dijkstra một lần từ điểm lấy hàng ($0$)}: Thu được bảng khoảng cách \texttt{dist = [0, 2, 4, 3, 5]} và mảng truy vết \texttt{parent = [-1, 0, 0, 1, 3]} (với $0 \rightarrow 1 \rightarrow 3$, nên \texttt{parent[3] = 1}, \texttt{parent[1] = 0}).
+    \item \textbf{Duyệt lần lượt $3$ shipper rảnh}:
+    \begin{itemize}
+        \item Xét \texttt{SHP\_01} tại đỉnh $3$: \texttt{dist[3] = 3 < $\infty$} $\rightarrow$ tạm chọn \texttt{best = SHP\_01}, \texttt{best\_dist = 3}.
+        \item Xét \texttt{SHP\_02} tại đỉnh $4$: \texttt{dist[4] = 5 > 3} $\rightarrow$ giữ nguyên \texttt{SHP\_01}.
+        \item Xét \texttt{SHP\_03} tại đỉnh $2$: \texttt{dist[2] = 4 > 3} $\rightarrow$ giữ nguyên \texttt{SHP\_01}.
+    \end{itemize}
+    \item \textbf{Truy vết đường đi (\texttt{\_path\_to\_pickup})}: Xuất phát từ vị trí của \texttt{SHP\_01} (đỉnh $3$), lần theo \texttt{parent[3] = 1} rồi \texttt{parent[1] = 0}, thu được lộ trình \texttt{3 -> 1 -> 0} với khoảng cách ngắn nhất bằng $3$.
+\end{enumerate}
 
 \section{Task 4: Lập lộ trình giao nhiều điểm -- TSP}
 \subsection{Bài toán và yêu cầu}
@@ -652,6 +677,25 @@ Số liệu thực nghiệm cho thấy trong vùng $N \le 10$, Held-Karp chỉ m
 
 Khi chạy thử nghiệm thực tế trên $6$ nút giao thuộc bản đồ Hà Nội (\texttt{[3, 7, 11, 22, 25, 29]}) xuất phát từ kho Ngã Tư Vọng (\texttt{0}), thuật toán Held-Karp tìm được chu trình tối ưu \texttt{kho -> 22 -> 7 -> 11 -> 3 -> 29 -> 25 -> kho} với tổng quãng đường \textbf{38,40 km}. Trong khi đó, Tham lam Nearest Neighbor chọn điểm gần kho ban đầu trước nên đi theo thứ tự \texttt{kho -> 3 -> 29 -> 25 -> 22 -> 7 -> 11 -> kho}, tổng quãng đường lên tới \textbf{43,00 km} (dài hơn $4{,}60$ km).
 
+\subsection{Ví dụ minh họa chạy từng bước}
+Giả sử một chuyến xe xuất phát từ kho (chỉ số $0$) cần giao $3$ điểm khách hàng $\{1, 2, 3\}$ rồi quay về kho. Sau bước \texttt{build\_cost\_matrix}, ta thu được ma trận khoảng cách $4 \times 4$: hàng $0$ là $[0, 2, 6, 3]$, hàng $1$ là $[2, 0, 3, 7]$, hàng $2$ là $[6, 3, 0, 2]$, hàng $3$ là $[3, 7, 2, 0]$. Vì $N = 3 \le 12$, \texttt{plan\_multi\_stop\_route} gọi Held-Karp DP với $m = 3$ khách (bitmask từ $001_2$ đến $111_2$):
+\begin{enumerate}
+    \item \textbf{Khởi tạo tập $1$ điểm}: $\mathrm{dp}[001_2][1] = 2$, $\mathrm{dp}[010_2][2] = 6$, $\mathrm{dp}[100_2][3] = 3$.
+    \item \textbf{Chuyển trạng thái tập $2$ điểm}:
+    \begin{itemize}
+        \item Tập $\{1, 2\}$ (\texttt{011}): $\mathrm{dp}[011_2][2] = 2 + 3 = 5$ (qua $1$); $\mathrm{dp}[011_2][1] = 6 + 3 = 9$ (qua $2$).
+        \item Tập $\{1, 3\}$ (\texttt{101}): $\mathrm{dp}[101_2][3] = 2 + 7 = 9$ (qua $1$); $\mathrm{dp}[101_2][1] = 3 + 7 = 10$ (qua $3$).
+        \item Tập $\{2, 3\}$ (\texttt{110}): $\mathrm{dp}[110_2][3] = 6 + 2 = 8$ (qua $2$); $\mathrm{dp}[110_2][2] = 3 + 2 = 5$ (qua $3$).
+    \end{itemize}
+    \item \textbf{Chuyển trạng thái tập đủ $3$ điểm} (\texttt{mask = 111}):
+    \begin{itemize}
+        \item Kết thúc tại $1$: $\min(\mathrm{dp}[110_2][2]+3,\; \mathrm{dp}[110_2][3]+7) = \min(5+3, 8+7) = 8$ (theo đường $3 \rightarrow 2 \rightarrow 1$).
+        \item Kết thúc tại $2$: $\min(\mathrm{dp}[101_2][1]+3,\; \mathrm{dp}[101_2][3]+2) = \min(10+3, 9+2) = 11$.
+        \item Kết thúc tại $3$: $\min(\mathrm{dp}[011_2][1]+7,\; \mathrm{dp}[011_2][2]+2) = \min(9+7, 5+2) = 7$ (theo đường $1 \rightarrow 2 \rightarrow 3$).
+    \end{itemize}
+    \item \textbf{Cộng chặng quay về kho $0$}: Kết thúc tại $1$ tốn $8 + 2 = 10$; kết thúc tại $2$ tốn $11 + 6 = 17$; kết thúc tại $3$ tốn $7 + 3 = 10$. Truy vết ngược thu được chu trình tối ưu \texttt{0 -> 3 -> 2 -> 1 -> 0} (hoặc \texttt{0 -> 1 -> 2 -> 3 -> 0}) với tổng quãng đường bằng $10$.
+\end{enumerate}
+
 
 % ===================================================================== TASK 5
 \section{Task 5: Hàng đợi xử lý đơn hàng}
@@ -732,6 +776,26 @@ Kiểm thử đúng đắn \texttt{order\_queue.run\_tests()} xác nhận tính 
 
 Hai biểu đồ tại Hình 2.4 minh họa rõ sự tách biệt về tốc độ giữa các cấu trúc dữ liệu (phân biệt rõ qua đường nét liền dấu tròn và đường nét đứt dấu vuông): với hàng đợi ưu tiên, Binary Heap xử lý $20.000$ đơn chỉ trong $0{,}1267$ s (trong khi quét mảng trở nên quá chậm sau mốc $5.000$ đơn); còn với hàng đợi FIFO ở mốc $50.000$ đơn, danh sách liên kết $O(1)$ đi gần sát trục hoành ($0{,}0205$ s) và nhanh hơn gần $40$ lần so với \texttt{list.pop(0)} ($0{,}8077$ s).
 
+\subsection{Ví dụ minh họa chạy từng bước}
+Giả sử hệ thống tiếp nhận lần lượt $5$ đơn hàng theo thứ tự: \texttt{ORD1} ($p=1$, $t=10$), \texttt{ORD2} ($p=3$, $t=25$), \texttt{ORD3} ($p=2$, $t=15$), \texttt{ORD4} ($p=1$, $t=20$) và \texttt{ORD5} ($p=3$, $t=12$). Quá trình xử lý qua \texttt{OrderDispatcher} diễn ra qua hai pha:
+\begin{enumerate}
+    \item \textbf{Pha thêm đơn (\texttt{add\_order})}:
+    \begin{itemize}
+        \item \texttt{ORD1} và \texttt{ORD4} có $p = 1 < 2$ nên được nối lần lượt vào đuôi của \texttt{StandardOrderQueue} (FIFO): \texttt{[ORD1 -> ORD4]}.
+        \item \texttt{ORD2} ($p=3, t=25$) được đẩy vào \texttt{PriorityOrderQueue}: heap là \texttt{[ORD2]}.
+        \item \texttt{ORD3} ($p=2, t=15$) được thêm vào cuối heap và giữ nguyên vị trí do $p=2 < 3$: heap là \texttt{[ORD2, ORD3]}.
+        \item \texttt{ORD5} ($p=3, t=12$) được thêm vào vị trí chỉ số $2$, gọi \texttt{\_sift\_up} so sánh với cha tại chỉ số $0$ (\texttt{ORD2}): vì cùng $p=3$ nhưng $t=12 < 25$ nên \texttt{ORD5} đổi chỗ lên gốc, heap trở thành \texttt{[ORD5, ORD3, ORD2]}.
+    \end{itemize}
+    \item \textbf{Pha rút đơn (\texttt{get\_next\_order})}:
+    \begin{itemize}
+        \item Lần 1: Rút gốc \texttt{ORD5} từ \texttt{PriorityOrderQueue}; đưa \texttt{ORD2} lên gốc và \texttt{\_sift\_down} giữ \texttt{ORD2} ở gốc vì $p=3 > 2$.
+        \item Lần 2: Rút gốc \texttt{ORD2}; đưa \texttt{ORD3} lên gốc.
+        \item Lần 3: Rút gốc \texttt{ORD3}; lúc này \texttt{express\_queue} đã rỗng.
+        \item Lần 4 và 5: Chuyển sang rút từ đầu \texttt{StandardOrderQueue} lần lượt được \texttt{ORD1} rồi \texttt{ORD4}.
+    \end{itemize}
+    Như vậy, thứ tự phục vụ cuối cùng thu được là: \texttt{ORD5 -> ORD2 -> ORD3 -> ORD1 -> ORD4}.
+\end{enumerate}
+
 % ===================================================================== TASK 6
 \section{Task 6: Tối ưu tải trọng và xếp hàng lên xe}
 \subsection{Bài toán và yêu cầu}
@@ -807,6 +871,17 @@ Kiểm thử \texttt{truck\_loading.run\_tests()} xác nhận các thao tác LIF
 Từ Bảng 2.7, ở mốc $N = 20$ đơn, thuật toán vét cạn tốn tới $0{,}2288$ s (chậm hơn DP trên $33$ lần); khi $N$ tăng lên $100$ đơn, phương pháp Tham lam chỉ đạt tổng giá trị $2516$, thấp hơn nghiệm tối ưu $2538$ của Quy hoạch động trong khi DP vẫn hoàn tất chỉ trong $0{,}0467$ s. Ngoài ra, trong bài thử mô phỏng $30$ đơn trên xe tải $500$ kg, \texttt{knapsack\_01} đã chọn được $22$ đơn với tổng giá trị $320$ và tổng khối lượng $499{,}5$ kg, khai thác sát giới hạn tải trọng mà vẫn tuyệt đối an toàn.
 
 Khi thử nghiệm trực tiếp trên $5$ đơn đầu tiên của tệp \texttt{data/test\_orders\_10.csv} với tải trọng xe giới hạn $50$ kg, phương pháp Tham lam chọn \texttt{['ORD004', 'ORD001', 'ORD002']} đạt tổng giá trị \textbf{1470} ($35{,}5$ kg), trong khi \texttt{knapsack\_01} chọn \texttt{['ORD001', 'ORD004', 'ORD005']} đạt tổng giá trị \textbf{1560} ($46{,}0$ kg, cao hơn $90$ điểm). Sau khi lập lộ trình giao các đơn này trên bản đồ Hà Nội theo thứ tự \texttt{ORD004 (nút 10) -> ORD001 (nút 3) -> ORD005 (nút 2)}, hàm \texttt{load\_truck\_for\_route} đẩy ngược từ \texttt{ORD005} đến \texttt{ORD004} để đỉnh của \texttt{CustomStack} (cửa thùng xe) luôn sẵn sàng giao đúng thứ tự \texttt{['ORD004', 'ORD001', 'ORD005']}.
+
+\subsection{Ví dụ minh họa chạy từng bước}
+Xét một bài toán nhỏ với xe có tải trọng tối đa $W_{\max} = 5$ kg (\texttt{scale = 1}) và $3$ đơn hàng ứng viên theo thứ tự lộ trình $1 \rightarrow 2 \rightarrow 3$: đơn $A$ ($w=1$ kg, $v=20$, giao tại nút $1$), đơn $B$ ($w=2$ kg, $v=25$, giao tại nút $2$) và đơn $C$ ($w=3$ kg, $v=35$, giao tại nút $3$). Nếu chọn Tham lam theo tỷ lệ $v/w$ ($A$: $20{,}0$, $B$: $12{,}5$, $C$: $11{,}67$), phương án tham lam sẽ lấy $A$ và $B$ với tổng khối lượng $3$ kg và tổng giá trị chỉ đạt $45$. Ngược lại, thuật toán \texttt{knapsack\_01} chạy từng bước trên mảng $1$ chiều \texttt{dp[0..5]} như sau:
+\begin{enumerate}
+    \item \textbf{Khởi tạo}: \texttt{dp = [0, 0, 0, 0, 0, 0]}.
+    \item \textbf{Xét đơn $A$ ($w=1, v=20$)}: Duyệt $w$ giảm dần từ $5$ về $1$, cập nhật \texttt{dp = [0, 20, 20, 20, 20, 20]} (ghi \texttt{take[0][1..5] = 1}).
+    \item \textbf{Xét đơn $B$ ($w=2, v=25$)}: Duyệt $w$ giảm dần từ $5$ về $2$: tại $w \in \{3, 4, 5\}$ có $\mathrm{dp}[w-2] + 25 = 45 > 20$; tại $w=2$ có $0+25=25 > 20$. Mảng trở thành \texttt{dp = [0, 20, 25, 45, 45, 45]} (ghi \texttt{take[1][2..5] = 1}).
+    \item \textbf{Xét đơn $C$ ($w=3, v=35$)}: Duyệt $w$ giảm dần từ $5$ về $3$: tại $w=5$ có $\mathrm{dp}[2] + 35 = 25 + 35 = 60 > 45$; tại $w=4$ có $20 + 35 = 55 > 45$; tại $w=3$ có $0 + 35 = 35 < 45$ nên giữ nguyên. Kết quả cuối: \texttt{dp = [0, 20, 25, 45, 55, 60]} (ghi \texttt{take[2][4..5] = 1}).
+    \item \textbf{Truy vết nghiệm}: Tại $w=5$, \texttt{take[2][5] = 1} $\rightarrow$ chọn $C$ ($w$ còn $5-3=2$); tiếp theo \texttt{take[1][2] = 1} $\rightarrow$ chọn $B$ ($w$ còn $2-2=0$); \texttt{take[0][0] = 0} $\rightarrow$ bỏ $A$. Tập đơn tối ưu là $\{B, C\}$ với tổng giá trị $60$ và khối lượng $5{,}0$ kg.
+    \item \textbf{Xếp lên ngăn xếp \texttt{CustomStack}}: Với lộ trình giao $2 \rightarrow 3$ (giao $B$ trước, $C$ sau), hàm \texttt{load\_truck\_for\_route} đẩy ngược $C$ vào đáy trước rồi mới đẩy $B$ lên đỉnh. Khi xe tới nút $2$, \texttt{deliver\_next\_stop} (\texttt{pop}) rút ngay đơn $B$ ở cửa thùng xe; tới nút $3$ sẽ rút tiếp đơn $C$.
+\end{enumerate}
 
 
 % ===================================================================== TASK 7
